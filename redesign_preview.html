@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>人生後援系統｜雙世界入口重設計預覽 (Miya × Ryan × Leo × Sophia)</title>
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      --bg-stage: #0F172A;
+      --canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --text-main: #0F172A;
+      --text-sub: #475569;
+      --text-muted: #64748B;
+      --border-soft: #E2E8F0;
+      --primary: #0F766E;
+      --primary-hover: #115E59;
+      --primary-tint: #F0FDFA;
+      --primary-border: #99F6E4;
+      --accent: #B45309;
+      --accent-tint: #FFFBEB;
+      --danger: #B91C1C;
+      --danger-tint: #FEF2F2;
+      --danger-border: #FECACA;
+      --line-green: #06C755;
+      --radius-card: 18px;
+      --radius-pill: 999px;
+      --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    /* 銀髮急援世界（深森青綠 × 暖米紙白 × WCAG AAA 高對比） */
+    [data-theme="eldercare"] {
+      --canvas: #FAF9F5;
+      --primary: #0F766E;
+      --primary-hover: #115E59;
+      --primary-tint: #F0FDFA;
+      --primary-border: #99F6E4;
+      --accent: #B45309;
+      --accent-tint: #FEF3C7;
+      --radius-card: 16px;
+    }
+
+    /* 親子急援世界（溫暖珊瑚橘 × 奶油暖白 × 柔和母嬰親和） */
+    [data-theme="childcare"] {
+      --canvas: #FFFBF7;
+      --primary: #EA580C;
+      --primary-hover: #C2410C;
+      --primary-tint: #FFF7ED;
+      --primary-border: #FED7AA;
+      --accent: #059669;
+      --accent-tint: #ECFDF5;
+      --radius-card: 20px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top, #1E293B 0%, #0F172A 65%);
+      color: var(--text-main);
+      min-height: 100dvh;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    /* 頂部模擬控制列（供老闆測試 LINE Rich Menu 直達與場景） */
+    .sim-bar {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #E2E8F0;
+    }
+    .sim-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .sim-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+    }
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .sim-label {
+      font-size: 11px;
+      color: #94A3B8;
+      margin-right: 2px;
+    }
+    .sim-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #F8FAFC;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .sim-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .sim-btn.active { background: #0F766E; border-color: #2DD4BF; color: #FFFFFF; }
+    .sim-btn.active-child { background: #EA580C; border-color: #FDBA74; color: #FFFFFF; }
+
+    /* 手機展示舞台 */
+    .phone-stage {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 6px 16px 28px;
+    }
+
+    .iphone-shell {
+      width: 393px;
+      max-width: 100%;
+      height: 812px;
+      max-height: calc(100dvh - 76px);
+      background: #020617;
+      border-radius: 48px;
+      padding: 11px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .iphone-screen {
+      flex: 1;
+      background: var(--canvas);
+      border-radius: 38px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: background-color 0.25s ease;
+    }
+
+    /* 狀態列 + LIFF 標題區 */
+    .status-bar {
+      height: 38px;
+      padding: 10px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .dynamic-island {
+      width: 96px;
+      height: 22px;
+      background: #020617;
+      border-radius: 999px;
+    }
+
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 10px 14px;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .header-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 44px;
+      padding: 6px 10px;
+      margin-left: -6px;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 800;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .header-back-btn:hover { background: #F1F5F9; color: var(--text-main); }
+
+    .context-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--primary-tint);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      user-select: none;
+    }
+
+    .hub-header-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .hub-header-title strong {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+    .hub-header-title span {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .region-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #F1F5F9;
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 主滾動區 */
+    .scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 110px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .scroll-body::-webkit-scrollbar { width: 4px; }
+    .scroll-body::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.25); border-radius: 4px; }
+
+    /* Step 0：入口分流門廳卡片 */
+    .hub-hero-note {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin: 2px 0 12px;
+      line-height: 1.45;
+    }
+
+    .hub-cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .hub-world-card {
+      width: 100%;
+      min-height: 140px;
+      border-radius: 22px;
+      padding: 18px 16px;
+      border: 2px solid transparent;
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .hub-world-card:active { transform: scale(0.985); }
+
+    .hub-world-card.elder {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F0FDFA 100%);
+      border-color: #5EEAD4;
+    }
+    .hub-world-card.child {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF7ED 100%);
+      border-color: #FDBA74;
+    }
+
+    .hub-icon-box {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .hub-world-card.elder .hub-icon-box { background: #CCFBF1; color: #0F766E; }
+    .hub-world-card.child .hub-icon-box { background: #FFEDD5; color: #EA580C; }
+
+    .hub-card-body { flex: 1; min-width: 0; }
+    .hub-status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #DCFCE7;
+      color: #166534;
+    }
+    .live-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #16A34A;
+    }
+    .last-used-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: #334155;
+    }
+    .hub-card-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+    .hub-card-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 7px;
+      line-height: 1.35;
+    }
+    .hub-trust-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .hub-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #FFFFFF;
+    }
+    .hub-world-card.elder .hub-arrow { background: #0F766E; }
+    .hub-world-card.child .hub-arrow { background: #EA580C; }
+
+    /* 家庭防災護照（Leo 亮點 3） */
+    .section-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 4px 0 8px;
+    }
+    .section-title-row h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-title-row span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .passport-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .passport-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s ease;
+    }
+    .passport-card.elder:hover { border-color: #0F766E; }
+    .passport-card.child:hover { border-color: #EA580C; }
+    .passport-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .passport-tag.elder { background: #CCFBF1; color: #0F766E; }
+    .passport-tag.child { background: #FFEDD5; color: #C2410C; }
+    .passport-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-top: 6px;
+    }
+    .passport-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* 外柔內剛底部信任條 */
+    .trust-strip {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .trust-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    /* 步驟指示條（僅在選完門廳後出現） */
+    .wizard-stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .wizard-step {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      background: #E2E8F0;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .wizard-step.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .wizard-step.done {
+      background: var(--primary-tint);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+    }
+
+    /* 通用卡片與大字體高對比表單 */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .card.tint {
+      background: var(--primary-tint);
+      border-color: var(--primary-border);
+    }
+    .card.danger {
+      background: var(--danger-tint);
+      border-color: var(--danger-border);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--primary-tint);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .pill-badge.warn { background: #FEF3C7; color: #92400E; }
+    .pill-badge.danger { background: #FEE2E2; color: #991B1B; }
+
+    .option-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .option-card-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .option-card-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-tint);
+      color: var(--primary);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+    .field-input, .field-textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 16px; /* 防止 iOS Safari 自動放大 */
+      font-weight: 600;
+    }
+    .field-input:focus, .field-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 48px;
+      padding: 6px 0;
+    }
+    .switch-btn {
+      width: 50px;
+      height: 30px;
+      border-radius: 999px;
+      border: none;
+      background: #CBD5E1;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.16s ease;
+    }
+    .switch-btn::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      transition: transform 0.16s ease;
+    }
+    .switch-btn.on { background: var(--primary); }
+    .switch-btn.on.danger-on { background: #DC2626; }
+    .switch-btn.on::after { transform: translateX(20px); }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1.45;
+      font-weight: 600;
+      color: var(--text-main);
+      min-height: 48px;
+    }
+    .check-row input {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Papa 溫暖陪伴卡片 + UrbanSitter 語音自介 */
+    .provider-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .provider-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-tint);
+    }
+    .prov-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .prov-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .prov-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .warm-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: #334155;
+    }
+
+    .voice-player {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: var(--primary-tint);
+      border: 1px solid var(--primary-border);
+      margin-bottom: 8px;
+    }
+    .play-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .wave-bars {
+      flex: 1;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .wave-bar {
+      flex: 1;
+      background: var(--primary);
+      opacity: 0.45;
+      border-radius: 3px;
+      height: var(--h, 40%);
+    }
+    .voice-player.playing .wave-bar {
+      opacity: 0.95;
+      animation: wavePulse 0.7s ease-in-out infinite alternate;
+      animation-delay: var(--d, 0s);
+    }
+    @keyframes wavePulse {
+      from { transform: scaleY(0.5); }
+      to { transform: scaleY(1.15); }
+    }
+
+    /* Honor Care 即時照護時間軸 */
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+      margin: 6px 0 4px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      bottom: 10px;
+      width: 2px;
+      background: #CBD5E1;
+    }
+    .tl-item {
+      position: relative;
+      padding-bottom: 16px;
+    }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-dot {
+      position: absolute;
+      left: -24px;
+      top: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #CBD5E1;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 0 0 1px #CBD5E1;
+    }
+    .tl-item.done .tl-dot {
+      background: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-tint);
+    }
+    .tl-item.current .tl-dot {
+      background: var(--primary);
+      box-shadow: 0 0 0 5px var(--primary-border);
+    }
+    .tl-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+    .tl-desc {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+      line-height: 1.45;
+    }
+
+    /* 底部 Sticky 操作欄（符合 Thumb Zone + Safe Area） */
+    .sticky-footer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-soft);
+      padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: 16px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+      transition: background 0.15s ease;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { background: #94A3B8; cursor: not-allowed; box-shadow: none; }
+
+    .btn-voice-sos {
+      width: 100%;
+      min-height: 52px;
+      border: 1.5px solid #0F172A;
+      border-radius: 999px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+    }
+    .btn-line-share {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: 16px;
+      background: var(--line-green);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-secondary {
+      width: 100%;
+      min-height: 46px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 14px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .sticky-price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    /* Bottom Sheet 彈窗（防誤觸安全閥 / 語音模擬 / LINE 實況卡） */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      z-index: 40;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-panel {
+      width: 100%;
+      background: #FFFFFF;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.18);
+      max-height: 82%;
+      overflow-y: auto;
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      margin: 0 auto 12px;
+    }
+
+    /* LINE Flex 實況轉播卡視覺模擬 */
+    .line-flex-card {
+      border: 1px solid #CBD5E1;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #FFFFFF;
+      margin: 10px 0 14px;
+    }
+    .line-flex-head {
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .line-flex-body {
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #1E293B;
+    }
+    .line-flex-cta {
+      border-top: 1px solid #E2E8F0;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #06C755;
+      background: #F0FDF4;
+    }
+
+    .toast-pill {
+      position: absolute;
+      top: 98px;
+      left: 16px;
+      right: 16px;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 50;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 手機瀏覽時自動滿版，隱藏外框與電腦邊距 */
+    @media (max-width: 520px) {
+      .sim-bar { padding: 8px 12px; }
+      .phone-stage { padding: 0; }
+      .iphone-shell {
+        width: 100%;
+        height: calc(100dvh - 54px);
+        max-height: none;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      .iphone-screen { border-radius: 0; }
+      .status-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sim-bar">
+    <div class="sim-brand">
+      <span class="sim-dot"></span>
+      <span>人生後援系統｜雙世界切分重設計範例（Miya × Ryan × Leo × Sophia）</span>
+    </div>
+    <div class="sim-controls">
+      <span class="sim-label">LINE Rich Menu 模擬入口：</span>
+      <button type="button" class="sim-btn" id="sim-hub" data-sim="hub">門廳總覽 (?mode=hub)</button>
+      <button type="button" class="sim-btn" id="sim-elder" data-sim="elder">直達銀髮 (?mode=elder)</button>
+      <button type="button" class="sim-btn" id="sim-child" data-sim="child">直達親子 (?mode=child)</button>
+    </div>
+  </div>
+
+  <main class="phone-stage">
+    <div class="iphone-shell">
+      <div class="iphone-screen" id="screen-root" data-theme="eldercare">
+        <div class="status-bar">
+          <span>12:38</span>
+          <div class="dynamic-island"></div>
+          <span>5G 98%</span>
+        </div>
+        <div id="app-mount" style="flex:1;display:flex;flex-direction:column;min-height:0;position:relative;"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. Duotone 自訂 SVG 圖騰系統（完全零系統 Emoji）
+      // =====================================================================
+      var ICONS = {
+        elderHeart: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13.5c-2.8-1.9-5-4-5-6.5a3 3 0 0 1 5-2.2A3 3 0 0 1 17 7c0 2.5-2.2 4.6-5 6.5Z" fill="currentColor" fill-opacity="0.16"/><path d="M4 16.5c1.5-1 3.4-.8 4.8.2l1.8 1.3h3.2c1 0 1.8.8 1.8 1.8M3 19.5h11.5l5.5-2.2c.8-.3 1.5.4 1.2 1.2-.3.7-1.1 1.4-2 1.8L13 22H4.5"/></svg>',
+        childHome: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5Z" fill="currentColor" fill-opacity="0.14"/><path d="M12 9.2l1.1 2.2 2.4.4-1.7 1.7.4 2.4-2.2-1.1-2.2 1.1.4-2.4-1.7-1.7 2.4-.4L12 9.2Z"/></svg>',
+        shield: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 5.8v5.5c0 4.8 3.2 9.1 7.5 10.2 4.3-1.1 7.5-5.4 7.5-10.2V5.8L12 2.5Z" fill="currentColor" fill-opacity="0.15"/><path d="m9 12 2 2 4-4"/></svg>',
+        pin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6-5.7 6-10.5a6 6 0 1 0-12 0C6 15.3 12 21 12 21Z" fill="currentColor" fill-opacity="0.16"/><circle cx="12" cy="10.5" r="2"/></svg>',
+        arrowRight: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+        arrowLeft: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>',
+        mic: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor" fill-opacity="0.2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg>',
+        passport: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3" fill="currentColor" fill-opacity="0.14"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16.5c.8-1.6 2.1-2.3 3.5-2.3s2.7.7 3.5 2.3"/></svg>',
+        play: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5-11-6.5Z"/></svg>',
+        pause: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+        share: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.3 10.9 7.4-4.3M8.3 13.1l7.4 4.3"/></svg>',
+        alert: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 5.8v5.5c0 4.8 3.2 9.1 7.5 10.2 4.3-1.1 7.5-5.4 7.5-10.2V5.8L12 2.5Z" fill="currentColor" fill-opacity="0.16"/><path d="M12 8.5v4.5M12 16.2h.01"/></svg>'
+      };
+
+      // =====================================================================
+      // 2. 狀態與雙世界獨立草稿（確保切換不遺失資料）
+      // =====================================================================
+      var PROVIDERS = {
+        eldercare: [
+          {
+            id: 'e1',
+            avatar: '惠',
+            name: '陳淑惠 照服協助員',
+            badge: '照服員結業證書 + 良民證',
+            repurchase: 22,
+            rate: 380,
+            dist: '1.2 km',
+            tags: ['熟悉中國醫看診動線', '可協助移位擦澡', '台語流利'],
+            needCaregiver: true,
+            voiceSec: 15,
+            voiceText: '「您好，我是北屯資深照服員陳淑惠，協助長輩移位、陪診與餐食準備很有經驗，讓上班子女安心！」'
+          },
+          {
+            id: 'e2',
+            avatar: '黃',
+            name: '黃志明 銀髮陪診員',
+            badge: '良民證實名審核',
+            repurchase: 14,
+            rate: 300,
+            dist: '1.7 km',
+            tags: ['陪診掛號領藥', '有汽車可接駁', '耐心陪聊散步'],
+            needCaregiver: false,
+            voiceSec: 14,
+            voiceText: '「阿公阿嬤免擔心！我台語國語都通，陪去醫院回診領藥或公園散步最拿手！」'
+          }
+        ],
+        childcare: [
+          {
+            id: 'c1',
+            avatar: '林',
+            name: '林淑芬 登記保母',
+            badge: '中市居托登記證 + 良民證',
+            repurchase: 18,
+            rate: 300,
+            dist: '1.1 km',
+            tags: ['8 年經驗', '嬰幼兒急救 CPR', '可收未滿 2 歲'],
+            allowUnder2: true,
+            voiceSec: 15,
+            voiceText: '「媽咪您好，我是北屯登記 8 年的林保母，臨時加班或寶寶退托可以馬上放心交給我！」'
+          },
+          {
+            id: 'c2',
+            avatar: '陳',
+            name: '陳語彤 幼保陪玩',
+            badge: '中臺幼保系 + 良民證',
+            repurchase: 11,
+            rate: 260,
+            dist: '1.8 km',
+            tags: ['繪本伴讀', '感統放電積木', '限 2 歲以上到府'],
+            allowUnder2: false,
+            voiceSec: 14,
+            voiceText: '「爸比媽咪好！我是中臺幼保大四的語彤，擅長用繪本跟積木陪孩子安靜放電！」'
+          }
+        ]
+      };
+
+      var state = {
+        screen: 'HUB', // 'HUB' | 'WIZARD'
+        mode: 'eldercare', // 'eldercare' | 'childcare'
+        step: 1, // 1: 防災卡, 2: 挑選人員, 3: 即時時間軸 & 實況卡
+        lastUsedMode: 'eldercare',
+        timelineStage: 1, // 0..3
+        selectedProviderId: { eldercare: 'e1', childcare: 'c1' },
+        playingAudioId: null,
+        modal: null, // null | 'SAFE_SWITCH' | 'VOICE_SOS' | 'FLEX_PREVIEW'
+        toast: null,
+        dirty: { eldercare: false, childcare: false },
+        drafts: {
+          eldercare: {
+            nickname: '林爺爺（78 歲）',
+            mobility: 'ASSISTED', // 'INDEPENDENT' | 'ASSISTED' | 'PHYSICAL'
+            invasiveMedical: false,
+            emergency119: true,
+            contact: '林小姐 0912-345-678',
+            hospital: '中國醫藥大學附設醫院',
+            notes: '飯後半小時口頭提醒降血糖藥（不自行配藥）',
+            c7Checked: false,
+            c6Checked: false
+          },
+          childcare: {
+            nickname: '小湯圓',
+            ageGroup: 'UNDER2', // 'UNDER2' | 'OVER2'
+            reason: '幼兒園臨時停托 / 緊急會議撞期',
+            allergies: '對花生、堅果過敏（禁食堅果製品）',
+            address: '台中市北屯區敦富路 368 號',
+            c2ParentChecked: false,
+            c2NoMedChecked: false
+          }
+        }
+      };
+
+      var appMount = document.getElementById('app-mount');
+      var screenRoot = document.getElementById('screen-root');
+      var toastTimer = null;
+
+      function showToast(msg) {
+        state.toast = msg;
+        render();
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          state.toast = null;
+          render();
+        }, 3200);
+      }
+
+      function syncSimButtons() {
+        var bHub = document.getElementById('sim-hub');
+        var bEld = document.getElementById('sim-elder');
+        var bChd = document.getElementById('sim-child');
+        bHub.className = 'sim-btn' + (state.screen === 'HUB' ? ' active' : '');
+        bEld.className = 'sim-btn' + (state.screen === 'WIZARD' && state.mode === 'eldercare' ? ' active' : '');
+        bChd.className = 'sim-btn' + (state.screen === 'WIZARD' && state.mode === 'childcare' ? ' active-child' : '');
+      }
+
+      // =====================================================================
+      // 3. 畫面渲染引擎
+      // =====================================================================
+      function renderHub() {
+        var headerHtml =
+          '<header class="app-header">' +
+            '<div class="hub-header-title">' +
+              '<strong>人生後援總部</strong>' +
+              '<span>請先選擇您今天要照顧的對象</span>' +
+            '</div>' +
+            '<span class="region-chip">' + ICONS.pin + ' 台中北屯 5km</span>' +
+          '</header>';
+
+        var bodyHtml =
+          '<div class="scroll-body">' +
+            '<div class="hub-hero-note">把銀髮與親子徹底分流，急用當下不錯按。雙證照實名把關、0% 抽成現場直付。</div>' +
+            '<div class="hub-cards-stack">' +
+              '<button type="button" class="hub-world-card elder" data-action="enterMode" data-mode="eldercare">' +
+                '<div class="hub-icon-box">' + ICONS.elderHeart + '</div>' +
+                '<div class="hub-card-body">' +
+                  '<div class="hub-status-row">' +
+                    '<span class="live-pill">台中北屯 3 位在線</span>' +
+                    (state.lastUsedMode === 'eldercare' ? '<span class="last-used-tag">上次使用</span>' : '') +
+                  '</div>' +
+                  '<div class="hub-card-title">銀髮急援</div>' +
+                  '<div class="hub-card-sub">陪診就醫・居家照服・臨托喘息</div>' +
+                  '<div class="hub-trust-line">' + ICONS.shield + ' 良民證＋照服資格 · 內建 119 授權</div>' +
+                '</div>' +
+                '<div class="hub-arrow">' + ICONS.arrowRight + '</div>' +
+              '</button>' +
+
+              '<button type="button" class="hub-world-card child" data-action="enterMode" data-mode="childcare">' +
+                '<div class="hub-icon-box">' + ICONS.childHome + '</div>' +
+                '<div class="hub-card-body">' +
+                  '<div class="hub-status-row">' +
+                    '<span class="live-pill">台中北屯 2 位在線</span>' +
+                    (state.lastUsedMode === 'childcare' ? '<span class="last-used-tag">上次使用</span>' : '') +
+                  '</div>' +
+                  '<div class="hub-card-title">親子急援</div>' +
+                  '<div class="hub-card-sub">臨時托育・到府保母・安全陪玩</div>' +
+                  '<div class="hub-trust-line">' + ICONS.shield + ' 政府登記保母・幼保實名・0% 抽成</div>' +
+                '</div>' +
+                '<div class="hub-arrow">' + ICONS.arrowRight + '</div>' +
+              '</button>' +
+            '</div>' +
+
+            '<div class="section-title-row">' +
+              '<h3>' + ICONS.passport + ' 家庭防災護照（1 秒套用免重填）</h3>' +
+              '<span>Leo 留存護城河</span>' +
+            '</div>' +
+            '<div class="passport-grid">' +
+              '<button type="button" class="passport-card elder" data-action="applyPassport" data-mode="eldercare">' +
+                '<span class="passport-tag elder">銀髮護照</span>' +
+                '<div class="passport-name">林爺爺（78 歲）</div>' +
+                '<div class="passport-meta">中國醫回診 · 備輪椅</div>' +
+              '</button>' +
+              '<button type="button" class="passport-card child" data-action="applyPassport" data-mode="childcare">' +
+                '<span class="passport-tag child">寶貝護照</span>' +
+                '<div class="passport-name">小湯圓（1 歲 3 個月）</div>' +
+                '<div class="passport-meta">花生過敏 · 需登記保母</div>' +
+              '</button>' +
+            '</div>' +
+
+            '<div class="trust-strip">' +
+              '<div class="trust-cell">' + ICONS.shield + '<span>雙證照實名把關</span></div>' +
+              '<div class="trust-cell">' + ICONS.alert + '<span>119 緊急授權</span></div>' +
+              '<div class="trust-cell">' + ICONS.mic + '<span>15 秒先聽語音</span></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="sticky-footer">' +
+            '<button type="button" class="btn-voice-sos" data-action="openVoiceSos">' +
+              ICONS.mic + '<span>沒空填表？直接用講的（AI 秒分流）</span>' +
+            '</button>' +
+          '</div>';
+
+        return headerHtml + bodyHtml;
+      }
+
+      function renderWizard() {
+        var isElder = state.mode === 'eldercare';
+        var draft = state.drafts[state.mode];
+        var iconSvg = isElder ? ICONS.shield : ICONS.childHome;
+        var modeTitle = isElder ? '銀髮急援 · 北屯圈' : '親子急援 · 北屯圈';
+
+        // Step 3（已鎖單進行中）故意隱藏「切換後援」，防止途中誤觸
+        var leftActionHtml = state.step < 3
+          ? '<button type="button" class="header-back-btn" data-action="tryBackToHub">' + ICONS.arrowLeft + ' 切換後援</button>'
+          : '<span style="font-size:13px;font-weight:900;color:var(--primary);">安全履約中</span>';
+
+        var headerHtml =
+          '<header class="app-header">' +
+            leftActionHtml +
+            '<span class="context-badge">' + iconSvg + ' ' + modeTitle + '</span>' +
+          '</header>';
+
+        var stepperHtml =
+          '<div class="wizard-stepper">' +
+            '<div class="wizard-step ' + (state.step === 1 ? 'active' : 'done') + '">1. 防災卡</div>' +
+            '<div class="wizard-step ' + (state.step === 2 ? 'active' : (state.step > 2 ? 'done' : '')) + '">2. 選幫手</div>' +
+            '<div class="wizard-step ' + (state.step === 3 ? 'active' : '') + '">3. 實況轉播</div>' +
+          '</div>';
+
+        var bodyContent = '';
+        var footerHtml = '';
+
+        // -------------------------------------------------------------------
+        // Step 1：防災與合規條件卡（雙世界完全隔離）
+        // -------------------------------------------------------------------
+        if (state.step === 1) {
+          if (isElder) {
+            var mobOpts = [
+              { id: 'INDEPENDENT', label: '可自行走動（陪聊、散步、門診）' },
+              { id: 'ASSISTED', label: '需輔具／輪椅陪同回診' },
+              { id: 'PHYSICAL', label: '需協助移位、進食或擦澡（限照服資格）' }
+            ];
+            var mobHtml = mobOpts.map(function (o) {
+              var sel = draft.mobility === o.id;
+              return '<button type="button" class="option-card-btn ' + (sel ? 'selected' : '') + '" data-action="setMobility" data-value="' + o.id + '"><span>' + o.label + '</span>' + (sel ? ICONS.shield : '') + '</button>';
+            }).join('');
+
+            bodyContent =
+              '<div class="card">' +
+                '<div class="card-head"><div class="card-title">長輩行動需求（C6 雙軌隔離）</div><span class="pill-badge">' + (draft.mobility === 'PHYSICAL' ? '僅配對照服員' : '陪伴+照服皆可') + '</span></div>' +
+                '<div class="option-stack">' + mobHtml + '</div>' +
+                '<div class="switch-row" style="margin-top:8px;border-top:1px solid var(--border-soft);padding-top:10px;">' +
+                  '<div><div style="font-size:14px;font-weight:800;">含抽痰 / 打針 / 鼻胃管更換</div><div style="font-size:12px;color:#B91C1C;font-weight:700;">C6 刑事紅線：勾選即阻斷發單</div></div>' +
+                  '<button type="button" class="switch-btn danger-on ' + (draft.invasiveMedical ? 'on' : '') + '" data-action="toggleInvasive"></button>' +
+                '</div>' +
+                (draft.invasiveMedical
+                  ? '<div class="card danger" style="margin:6px 0 0;padding:10px;font-size:13px;font-weight:700;color:#991B1B;">依《醫師法》與《護理人員法》，侵入性醫療屬刑事紅線，本平台不承接，請改聯繫合法居家護理所或長照機構。</div>'
+                  : '') +
+              '</div>' +
+
+              '<div class="card">' +
+                '<div class="card-head"><div class="card-title">長輩健康交接與 C9 119 授權</div><span class="pill-badge">24h 後自動遮罩</span></div>' +
+                '<div style="margin-bottom:10px;"><label class="field-label">長輩稱呼</label><input class="field-input" data-field="nickname" value="' + draft.nickname + '"></div>' +
+                '<div style="margin-bottom:10px;"><label class="field-label">指定送醫醫院（C9）</label><input class="field-input" data-field="hospital" value="' + draft.hospital + '"></div>' +
+                '<div style="margin-bottom:10px;"><label class="field-label">用藥提醒與照護備忘（禁自行配藥）</label><textarea class="field-textarea" rows="2" data-field="notes">' + draft.notes + '</textarea></div>' +
+                '<label class="check-row"><input type="checkbox" data-field="emergency119"' + (draft.emergency119 ? ' checked' : '') + '><span><b>C9 119 緊急送醫授權</b>：緊急情況授權幫手第一時間撥打 119 送往指定醫院。</span></label>' +
+              '</div>';
+
+            footerHtml =
+              '<div class="sticky-footer">' +
+                '<button type="button" class="btn-primary" data-action="goStep2"' + (draft.invasiveMedical || !draft.emergency119 ? ' disabled' : '') + '>' +
+                  (draft.invasiveMedical ? '觸發 C6 醫療紅線（禁止發單）' : (!draft.emergency119 ? '請先勾選 119 緊急授權' : '下一步：挑選北屯合規幫手')) +
+                '</button>' +
+              '</div>';
+          } else {
+            var ageOpts = [
+              { id: 'UNDER2', label: '未滿 2 歲（依兒少法僅顯示登記保母）' },
+              { id: 'OVER2', label: '滿 2 歲以上（登記保母 + 幼保陪玩）' }
+            ];
+            var ageHtml = ageOpts.map(function (o) {
+              var sel = draft.ageGroup === o.id;
+              return '<button type="button" class="option-card-btn ' + (sel ? 'selected' : '') + '" data-action="setAgeGroup" data-value="' + o.id + '"><span>' + o.label + '</span>' + (sel ? ICONS.shield : '') + '</button>';
+            }).join('');
+
+            bodyContent =
+              '<div class="card">' +
+                '<div class="card-head"><div class="card-title">孩子月齡與 C2 適齡保護</div><span class="pill-badge">' + (draft.ageGroup === 'UNDER2' ? '<2歲 屏蔽陪玩' : '≥2歲 全合規') + '</span></div>' +
+                '<div class="option-stack">' + ageHtml + '</div>' +
+              '</div>' +
+
+              '<div class="card">' +
+                '<div class="card-head"><div class="card-title">寶寶防災安全交接卡</div><span class="pill-badge">24h 後自動遮罩</span></div>' +
+                '<div style="margin-bottom:10px;"><label class="field-label">寶寶暱稱</label><input class="field-input" data-field="nickname" value="' + draft.nickname + '"></div>' +
+                '<div style="margin-bottom:10px;"><label class="field-label">急難事由</label><input class="field-input" data-field="reason" value="' + draft.reason + '"></div>' +
+                '<div style="margin-bottom:0;"><label class="field-label">過敏與照護備註</label><textarea class="field-textarea" rows="2" data-field="allergies">' + draft.allergies + '</textarea></div>' +
+              '</div>';
+
+            footerHtml =
+              '<div class="sticky-footer">' +
+                '<button type="button" class="btn-primary" data-action="goStep2">下一步：挑選北屯合規保母／陪玩</button>' +
+              '</div>';
+          }
+        }
+
+        // -------------------------------------------------------------------
+        // Step 2：Papa 溫暖陪伴卡片 + UrbanSitter 語音自介 + 底部試算條
+        // -------------------------------------------------------------------
+        else if (state.step === 2) {
+          var list = PROVIDERS[state.mode].filter(function (p) {
+            if (isElder && draft.mobility === 'PHYSICAL') return p.needCaregiver;
+            if (!isElder && draft.ageGroup === 'UNDER2') return p.allowUnder2;
+            return true;
+          });
+          var selId = state.selectedProviderId[state.mode];
+          var selProv = list.find(function (p) { return p.id === selId; }) || list[0];
+          state.selectedProviderId[state.mode] = selProv.id;
+
+          var cardsHtml = list.map(function (p) {
+            var isSel = p.id === selProv.id;
+            var isPlaying = state.playingAudioId === p.id;
+            var bars = '';
+            var heights = [35, 65, 90, 48, 82, 55, 95, 42, 76, 50, 88, 60, 40, 72];
+            for (var i = 0; i < heights.length; i++) {
+              bars += '<span class="wave-bar" style="--h:' + heights[i] + '%;--d:' + (i * 0.06) + 's;"></span>';
+            }
+
+            return (
+              '<div class="provider-card ' + (isSel ? 'selected' : '') + '" data-action="selectProvider" data-id="' + p.id + '">' +
+                '<div class="prov-top">' +
+                  '<div class="prov-avatar">' + p.avatar + '</div>' +
+                  '<div style="flex:1;min-width:0;">' +
+                    '<div style="font-size:16px;font-weight:900;color:var(--text-main);">' + p.name + '</div>' +
+                    '<div style="font-size:12px;font-weight:700;color:var(--primary);margin-top:2px;display:flex;align-items:center;gap:4px;">' + ICONS.shield + ' ' + p.badge + '</div>' +
+                    '<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">' + p.repurchase + ' 家庭回購 · 距 ' + p.dist + ' · <b>$' + p.rate + '/hr</b></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="prov-tags">' + p.tags.map(function (t) { return '<span class="warm-tag">' + t + '</span>'; }).join('') + '</div>' +
+                '<div class="voice-player ' + (isPlaying ? 'playing' : '') + '">' +
+                  '<button type="button" class="play-circle" data-action="toggleVoice" data-id="' + p.id + '" aria-label="播放語音自介">' + (isPlaying ? ICONS.pause : ICONS.play) + '</button>' +
+                  '<div class="wave-bars">' + bars + '</div>' +
+                  '<span style="font-size:11px;font-weight:800;color:var(--primary);">' + (isPlaying ? '播放中 ' : '') + p.voiceSec + 's</span>' +
+                '</div>' +
+                '<div style="font-size:12px;color:var(--text-sub);line-height:1.45;">' + p.voiceText + '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+          var legalChecksHtml = isElder
+            ? '<div class="card tint">' +
+                '<div class="card-head"><div class="card-title">C6 / C7 安心契約確認</div></div>' +
+                '<label class="check-row" style="margin-bottom:8px;background:#FFFFFF;"><input type="checkbox" data-field="c7Checked"' + (draft.c7Checked ? ' checked' : '') + '><span>確認本次為<b>私人自費臨時委託</b>，非長照機構或長照 2.0 核銷（C7）。</span></label>' +
+                '<label class="check-row" style="background:#FFFFFF;"><input type="checkbox" data-field="c6Checked"' + (draft.c6Checked ? ' checked' : '') + '><span>確認期間<b>嚴禁抽痰、打針、換管路或醫療行為</b>（C6）。</span></label>' +
+              '</div>'
+            : (selProv && !selProv.allowUnder2
+                ? '<div class="card tint">' +
+                    '<div class="card-head"><div class="card-title">C2 陪玩安全雙確認</div></div>' +
+                    '<label class="check-row" style="margin-bottom:8px;background:#FFFFFF;"><input type="checkbox" data-field="c2ParentChecked"' + (draft.c2ParentChecked ? ' checked' : '') + '><span>確認<b>家長全程同屋簷下在場</b>，陪玩不獨立收托。</span></label>' +
+                    '<label class="check-row" style="background:#FFFFFF;"><input type="checkbox" data-field="c2NoMedChecked"' + (draft.c2NoMedChecked ? ' checked' : '') + '><span>確認陪玩期間<b>嚴禁餵藥、洗澡或生理醫療行為</b>。</span></label>' +
+                  '</div>'
+                : '');
+
+          var readyToLock = isElder
+            ? (draft.c7Checked && draft.c6Checked)
+            : (selProv.allowUnder2 || (draft.c2ParentChecked && draft.c2NoMedChecked));
+
+          bodyContent =
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+              '<button type="button" class="btn-secondary" style="width:auto;min-height:40px;padding:6px 12px;" data-action="backStep1">' + ICONS.arrowLeft + ' 修改防災卡</button>' +
+              '<span style="font-size:12px;font-weight:800;color:var(--text-muted);">已為您過濾 ' + list.length + ' 位合規幫手</span>' +
+            '</div>' +
+            cardsHtml +
+            legalChecksHtml;
+
+          footerHtml =
+            '<div class="sticky-footer">' +
+              '<div class="sticky-price-row">' +
+                '<span>首單保障費 <b>NT$ 99</b>（原價 $249）</span>' +
+                '<span>時薪 <b>$' + selProv.rate + '/hr</b> 現場直付 0% 抽成</span>' +
+              '</div>' +
+              '<button type="button" class="btn-primary" data-action="confirmLock"' + (readyToLock ? '' : ' disabled') + '>' +
+                (readyToLock ? '立即鎖單・傳送安心交接卡' : '請先勾選上方安全確認框') +
+              '</button>' +
+            '</div>';
+        }
+
+        // -------------------------------------------------------------------
+        // Step 3：Honor Care 即時照護時間軸 + Leo 家庭群組實況轉播卡
+        // -------------------------------------------------------------------
+        else if (state.step === 3) {
+          var selProv3 = PROVIDERS[state.mode].find(function (p) { return p.id === state.selectedProviderId[state.mode]; }) || PROVIDERS[state.mode][0];
+          var stepsData = isElder
+            ? [
+                { t: '08:45 已出發前往林爺爺家', d: selProv3.name + ' 已從北屯出發，預計 10 分鐘抵達' },
+                { t: '09:00 已抵達並完成門禁交接', d: '雙方已核對《防災護照》與 119 緊急聯絡授權' },
+                { t: '10:15 陪同就醫看診與領藥中', d: '目前於中國醫骨科候診順利，長輩心情穩定' },
+                { t: '11:45 安全送返家中並結案', d: '尾款現場直付結清，24h 後自動永久遮罩醫療個資' }
+              ]
+            : [
+                { t: '08:45 已出發前往家中', d: selProv3.name + ' 攜帶急救手冊出發，預計 8 分鐘抵達' },
+                { t: '09:00 已安全到府接手', d: '已核對小湯圓花生過敏防災卡並完成交接' },
+                { t: '10:30 繪本陪讀與補水互動中', d: '寶寶情緒穩定，中午準備午休小睡' },
+                { t: '12:00 家長返家交接結案', d: '尾款現場直付 0% 抽成，24h 後自動永久遮罩地址' }
+              ];
+
+          var tlHtml = stepsData.map(function (item, idx) {
+            var cls = idx < state.timelineStage ? 'done' : (idx === state.timelineStage ? 'current' : '');
+            return (
+              '<div class="tl-item ' + cls + '">' +
+                '<div class="tl-dot"></div>' +
+                '<div class="tl-title">' + item.t + '</div>' +
+                '<div class="tl-desc">' + item.d + '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+          bodyContent =
+            '<div class="card tint">' +
+              '<div class="card-head"><div class="card-title">鎖單成功 · 現場直付 0% 抽成</div><span class="pill-badge">' + selProv3.name.split(' ')[0] + '</span></div>' +
+              '<div style="font-size:13px;color:var(--text-sub);line-height:1.5;">開會或上班時不用反覆打電話，透過下方即時時間軸與「家族群組實況卡」就能讓全家同步安心。</div>' +
+            '</div>' +
+
+            '<div class="card">' +
+              '<div class="card-head">' +
+                '<div class="card-title">即時照護時間軸（Honor Care 模式）</div>' +
+                '<button type="button" class="pill-badge" style="border:none;cursor:pointer;" data-action="advanceTimeline">模擬推進進度 →</button>' +
+              '</div>' +
+              '<div class="timeline">' + tlHtml + '</div>' +
+            '</div>' +
+
+            '<div class="card">' +
+              '<div class="card-head"><div class="card-title">不再被家族群組狂問「現在怎樣？」</div><span class="pill-badge warn">免費裂變引擎</span></div>' +
+              '<div style="font-size:13px;color:var(--text-sub);margin-bottom:10px;line-height:1.45;">自動隱藏地址與敏感病史，產生乾淨的 LINE 安心報平安卡片，一鍵丟給兄弟姊妹與長輩群組！</div>' +
+              '<button type="button" class="btn-line-share" data-action="openFlexPreview">' +
+                ICONS.share + '<span>預覽並分享「家族 LINE 實況卡」</span>' +
+              '</button>' +
+            '</div>' +
+
+            '<button type="button" class="btn-secondary" data-action="forceBackHub">返回入口分流門廳（重新體驗）</button>';
+        }
+
+        return headerHtml + '<div class="scroll-body">' + stepperHtml + bodyContent + '</div>' + footerHtml;
+      }
+
+      // =====================================================================
+      // 4. 彈窗系統（安全閥 / AI 語音秒拆單 / LINE 實況轉播卡）
+      // =====================================================================
+      function renderModal() {
+        if (!state.modal) return '';
+
+        if (state.modal === 'SAFE_SWITCH') {
+          return (
+            '<div class="sheet-backdrop" data-action="closeModal">' +
+              '<div class="sheet-panel" data-stop="true">' +
+                '<div class="sheet-handle"></div>' +
+                '<div style="display:flex;align-items:center;gap:8px;color:#B45309;font-size:16px;font-weight:900;margin-bottom:8px;">' +
+                  ICONS.alert + '<span>確定要切換後援類型嗎？</span>' +
+                '</div>' +
+                '<p style="font-size:14px;color:#475569;line-height:1.5;margin:0 0 16px;">您剛才填寫的<b>「' + (state.mode === 'eldercare' ? '銀髮防災卡' : '親子防災卡') + '」</b>系統會自動為您暫存，切換回去後不需重新輸入。</p>' +
+                '<div style="display:flex;flex-direction:column;gap:8px;">' +
+                  '<button type="button" class="btn-primary" data-action="closeModal">留下繼續填寫</button>' +
+                  '<button type="button" class="btn-secondary" data-action="forceBackHub">暫存並返回入口門廳</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        if (state.modal === 'VOICE_SOS') {
+          return (
+            '<div class="sheet-backdrop" data-action="closeModal">' +
+              '<div class="sheet-panel" data-stop="true">' +
+                '<div class="sheet-handle"></div>' +
+                '<div style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:900;margin-bottom:6px;">' +
+                  ICONS.mic + '<span>沒空填表？直接用講的（AI 秒分流）</span>' +
+                '</div>' +
+                '<p style="font-size:13px;color:#64748B;margin:0 0 12px;line-height:1.45;">點擊下方任一句語音範例，體驗系統如何自動聽懂情境、切換對應色彩世界並預填好所有欄位：</p>' +
+                '<div class="option-stack">' +
+                  '<button type="button" class="option-card-btn" style="border-color:#5EEAD4;background:#F0FDFA;" data-action="runVoicePreset" data-mode="eldercare">' +
+                    '<span>「明天早上九點要帶北屯林爺爺去中國醫看骨科，膝蓋不好需要推輪椅！」</span>' +
+                  '</button>' +
+                  '<button type="button" class="option-card-btn" style="border-color:#FDBA74;background:#FFF7ED;" data-action="runVoicePreset" data-mode="childcare">' +
+                    '<span>「剛被通知幼兒園停課，1 歲 3 個月的小湯圓對花生過敏，急需北屯合格保母到府！」</span>' +
+                  '</button>' +
+                '</div>' +
+                '<button type="button" class="btn-secondary" style="margin-top:12px;" data-action="closeModal">先關閉，手動選擇大卡</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        if (state.modal === 'FLEX_PREVIEW') {
+          var isElder = state.mode === 'eldercare';
+          var selP = PROVIDERS[state.mode].find(function (p) { return p.id === state.selectedProviderId[state.mode]; }) || PROVIDERS[state.mode][0];
+          return (
+            '<div class="sheet-backdrop" data-action="closeModal">' +
+              '<div class="sheet-panel" data-stop="true">' +
+                '<div class="sheet-handle"></div>' +
+                '<div style="font-size:16px;font-weight:900;margin-bottom:4px;">家庭 LINE 群組・安心實況轉播卡</div>' +
+                '<div style="font-size:12px;color:#64748B;">已自動去除地址與詳細病史，保護隱私同時讓全家人放心：</div>' +
+                '<div class="line-flex-card">' +
+                  '<div class="line-flex-head">' +
+                    '<span>' + (isElder ? '銀髮後援安心實況' : '親子後援安心實況') + '</span>' +
+                    '<span style="font-size:11px;opacity:0.9;">北屯圈 · 進行中</span>' +
+                  '</div>' +
+                  '<div class="line-flex-body">' +
+                    '<div><b>目前進度：</b>' + (isElder ? '已陪林爺爺抵達中國醫並順利候診中' : '陳／林保母已到府安全接手，小湯圓情緒穩定') + '</div>' +
+                    '<div><b>服務幫手：</b>' + selP.name + '（雙證照實名把關）</div>' +
+                    '<div style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#F8FAFC;font-size:12px;color:#475569;">幫手短訊：「一切平安順利，請家人放心專心上班！」</div>' +
+                  '</div>' +
+                  '<div class="line-flex-cta">幫自己家也免費備一張《家庭防災護照》 →</div>' +
+                '</div>' +
+                '<div style="display:flex;flex-direction:column;gap:8px;">' +
+                  '<button type="button" class="btn-line-share" data-action="copyFlexMessage">一鍵複製並傳送至家族群組</button>' +
+                  '<button type="button" class="btn-secondary" data-action="closeModal">關閉預覽</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        return '';
+      }
+
+      function render() {
+        screenRoot.setAttribute('data-theme', state.mode);
+        syncSimButtons();
+        var html = (state.screen === 'HUB' ? renderHub() : renderWizard()) + renderModal();
+        if (state.toast) {
+          html += '<div class="toast-pill"><span>' + state.toast + '</span><button type="button" style="border:none;background:none;color:#94A3B8;font-weight:900;cursor:pointer;" data-action="closeToast">✕</button></div>';
+        }
+        appMount.innerHTML = html;
+      }
+
+      // =====================================================================
+      // 5. 事件委派與互動控制
+      // =====================================================================
+      document.addEventListener('click', function (e) {
+        var sim = e.target.closest('[data-sim]');
+        if (sim) {
+          var s = sim.getAttribute('data-sim');
+          if (s === 'hub') {
+            state.screen = 'HUB';
+          } else {
+            state.mode = s === 'elder' ? 'eldercare' : 'childcare';
+            state.lastUsedMode = state.mode;
+            state.screen = 'WIZARD';
+            state.step = 1;
+          }
+          state.modal = null;
+          render();
+          return;
+        }
+
+        if (e.target.closest('[data-stop]') && !e.target.closest('[data-action]')) return;
+
+        var actEl = e.target.closest('[data-action]');
+        if (!actEl) return;
+        var act = actEl.getAttribute('data-action');
+
+        switch (act) {
+          case 'enterMode':
+            state.mode = actEl.getAttribute('data-mode');
+            state.lastUsedMode = state.mode;
+            state.screen = 'WIZARD';
+            state.step = 1;
+            render();
+            break;
+
+          case 'applyPassport':
+            state.mode = actEl.getAttribute('data-mode');
+            state.lastUsedMode = state.mode;
+            state.screen = 'WIZARD';
+            state.step = 1;
+            if (state.mode === 'eldercare') {
+              state.drafts.eldercare.mobility = 'ASSISTED';
+              state.drafts.eldercare.hospital = '中國醫藥大學附設醫院';
+            } else {
+              state.drafts.childcare.ageGroup = 'UNDER2';
+            }
+            showToast('已 1 秒套用家庭防災護照（免重填直接確認）');
+            break;
+
+          case 'tryBackToHub':
+            if (state.dirty[state.mode]) {
+              state.modal = 'SAFE_SWITCH';
+              render();
+            } else {
+              state.screen = 'HUB';
+              state.playingAudioId = null;
+              render();
+            }
+            break;
+
+          case 'forceBackHub':
+            state.modal = null;
+            state.screen = 'HUB';
+            state.step = 1;
+            state.timelineStage = 1;
+            state.playingAudioId = null;
+            render();
+            break;
+
+          case 'openVoiceSos':
+            state.modal = 'VOICE_SOS';
+            render();
+            break;
+
+          case 'runVoicePreset': {
+            var vm = actEl.getAttribute('data-mode');
+            state.mode = vm;
+            state.lastUsedMode = vm;
+            state.screen = 'WIZARD';
+            state.step = 1;
+            state.modal = null;
+            if (vm === 'eldercare') {
+              state.drafts.eldercare.mobility = 'ASSISTED';
+              state.drafts.eldercare.nickname = '林爺爺（北屯）';
+              state.drafts.eldercare.hospital = '中國醫藥大學附設醫院';
+              state.drafts.eldercare.notes = '語音辨識預填：明早 09:00 骨科回診，需推輪椅陪診';
+            } else {
+              state.drafts.childcare.ageGroup = 'UNDER2';
+              state.drafts.childcare.nickname = '小湯圓';
+              state.drafts.childcare.reason = '語音辨識預填：幼兒園臨時停托急援';
+            }
+            state.dirty[vm] = true;
+            showToast('語音辨識完成：已切換專屬色彩世界並預填防災卡');
+            break;
+          }
+
+          case 'setMobility':
+            state.drafts.eldercare.mobility = actEl.getAttribute('data-value');
+            state.dirty.eldercare = true;
+            render();
+            break;
+
+          case 'toggleInvasive':
+            state.drafts.eldercare.invasiveMedical = !state.drafts.eldercare.invasiveMedical;
+            state.dirty.eldercare = true;
+            render();
+            break;
+
+          case 'setAgeGroup':
+            state.drafts.childcare.ageGroup = actEl.getAttribute('data-value');
+            state.dirty.childcare = true;
+            render();
+            break;
+
+          case 'goStep2':
+            state.step = 2;
+            render();
+            break;
+
+          case 'backStep1':
+            state.step = 1;
+            state.playingAudioId = null;
+            render();
+            break;
+
+          case 'selectProvider':
+            state.selectedProviderId[state.mode] = actEl.getAttribute('data-id');
+            render();
+            break;
+
+          case 'toggleVoice': {
+            e.stopPropagation();
+            var pid = actEl.getAttribute('data-id');
+            state.playingAudioId = state.playingAudioId === pid ? null : pid;
+            render();
+            break;
+          }
+
+          case 'confirmLock':
+            state.step = 3;
+            state.timelineStage = 1;
+            state.playingAudioId = null;
+            showToast('鎖單成功！已開啟 Honor Care 即時照護時間軸');
+            break;
+
+          case 'advanceTimeline':
+            state.timelineStage = (state.timelineStage + 1) % 4;
+            render();
+            break;
+
+          case 'openFlexPreview':
+            state.modal = 'FLEX_PREVIEW';
+            render();
+            break;
+
+          case 'copyFlexMessage':
+            state.modal = null;
+            showToast('已複製安心實況轉播卡！可直接貼進 LINE 家族群組');
+            break;
+
+          case 'closeModal':
+            state.modal = null;
+            render();
+            break;
+
+          case 'closeToast':
+            state.toast = null;
+            render();
+            break;
+        }
+      });
+
+      document.addEventListener('change', function (e) {
+        var f = e.target.getAttribute('data-field');
+        if (!f) return;
+        var d = state.drafts[state.mode];
+        if (e.target.type === 'checkbox') {
+          d[f] = e.target.checked;
+        } else {
+          d[f] = e.target.value;
+        }
+        state.dirty[state.mode] = true;
+        render();
+      });
+
+      document.addEventListener('input', function (e) {
+        var f = e.target.getAttribute('data-field');
+        if (!f || e.target.type === 'checkbox') return;
+        state.drafts[state.mode][f] = e.target.value;
+        state.dirty[state.mode] = true;
+      });
+
+      // 支援 ?mode=elder / ?mode=child URL 參數直達
+      var params = new URLSearchParams(window.location.search);
+      var m = params.get('mode');
+      if (m === 'elder') {
+        state.mode = 'eldercare';
+        state.screen = 'WIZARD';
+      } else if (m === 'child') {
+        state.mode = 'childcare';
+        state.screen = 'WIZARD';
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
