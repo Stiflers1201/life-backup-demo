@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>人生後援系統 Phase 1 MVP — 雙機即時連動原型與 HR/法務中控台</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app-root" class="app-shell">
+    <!-- 頂部 Demo 模擬控制列 (城市切換 / Q5 Billing / 視角 / 時間快轉 / 快捷情境) -->
+    <header id="top-bar-mount" class="top-utility-bar"></header>
+
+    <!-- 全域輕量通知 Toast -->
+    <div id="toast-mount" class="global-toast-region" aria-live="polite"></div>
+
+    <!-- 主工作區：雙機並排 / 單機訪談 / 營運法務HR戰報中控台 -->
+    <main id="workspace-mount" class="workspace-container">
+      <section id="dual-phones-stage" class="phones-stage">
+        <div id="buyer-phone-mount" class="phone-column"></div>
+        <div class="sync-bridge" aria-hidden="true">
+          <div class="sync-pulse-dot"></div>
+          <div class="sync-bridge-label">即時狀態機同步<br><span>&lt;16ms EventBus</span></div>
+        </div>
+        <div id="supplier-phone-mount" class="phone-column"></div>
+      </section>
+
+      <section id="cockpit-mount" class="cockpit-stage"></section>
+    </main>
+
+    <!-- 單機訪談模式隱藏頂部條時的右下角半透明助理按鈕 -->
+    <div id="interview-helper-mount" class="interview-helper-root"></div>
+
+    <!-- 全域彈窗掛載點 -->
+    <div id="modal-mount"></div>
+  </div>
+
+  <!-- Zero-Build 標準同步載入，嚴禁使用 type="module" 以確保 file:// 雙擊直接開啟 -->
+  <script src="./state.js"></script>
+  <script src="./views.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
