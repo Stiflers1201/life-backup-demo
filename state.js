@@ -6,14 +6,19 @@
 (function (root) {
   'use strict';
 
-  var SCHEMA_VERSION = 'v1.0.0-mvp';
-  var STORAGE_KEY = 'lbd_mvp_state_v1';
+  var SCHEMA_VERSION = 'v1.1.0-mvp';
+  var STORAGE_KEY = 'lbd_mvp_state_v2';
   var TTL_DURATION_SEC = 2700; // 45 minutes
   var TTL_WARNING_THRESHOLD_SEC = 600; // <= 10 minutes remaining (at 35m mark)
   var ACCEPT_TIMEOUT_SEC = 300; // 5 minutes
   var TWENTY_FOUR_HOURS_MS = 86400000; // 24h irreversible mask threshold
   var MASKED_TEXT = '***已依個資法遮罩***';
   var DIRECT_PAY_NOTICE = '尾款 100% 現場直付服務人員（平台 0% 抽成、不經手時薪）';
+  var ELDER_MOBILITY_LABELS = {
+    INDEPENDENT: '可自行走動（陪伴/陪診）',
+    ASSISTED_WALK: '需輔具/輪椅外出陪診',
+    PHYSICAL_CARE: '需協助移位/進食/擦澡（限照服資格）'
+  };
 
   // =========================================================================
   // 1. 策略旗標與生活圈設定 (Billing Flag & Region Configs)
@@ -63,6 +68,7 @@
         id: 'prov_tc_ops_backup',
         name: '李佩珊（官方特約備援保母）',
         role: 'NANNY',
+        serviceDomain: 'CHILDCARE',
         avatarTag: '李',
         nannyRegistryNo: '中市居托登字第 1080302 號',
         hourlyRateNTD: 320,
@@ -72,9 +78,136 @@
         approvedAddress: null,
         distanceKm: 1.5
       },
+      backupElderCaregiver: {
+        id: 'prov_tc_elder_ops_backup',
+        name: '陳淑芬（官方特約備援照服員）',
+        role: 'ELDER_CAREGIVER',
+        serviceDomain: 'ELDERCARE',
+        avatarTag: '芬',
+        caregiverCertNo: '中市照服結業字第 1090218 號',
+        hourlyRateNTD: 380,
+        surgeBonusPercent: 0,
+        surgeEnabled: false,
+        approvedServiceType: 'AT_BUYER_HOME',
+        approvedAddress: null,
+        distanceKm: 1.4
+      },
       seedProviders: [
         {
+          id: 'prov_tc_elder_1',
+          serviceDomain: 'ELDERCARE',
+          name: '陳淑惠 照服協助員',
+          role: 'ELDER_CAREGIVER',
+          avatarTag: '惠',
+          ratingBadge: '照服結業＋良民證 · 回購 22 家庭',
+          repurchaseCount: 22,
+          voiceIntroDurationSec: 15,
+          voiceTranscript: '「您好，我是北屯資深照服員陳淑惠，熟悉協助移位、進食與擦澡，可即時支援短時家屬喘息！」',
+          hourlyRateNTD: 380,
+          surgeBonusPercent: 15,
+          surgeEnabled: true,
+          nannyRegistryNo: null,
+          caregiverCertNo: '中市照服結業字第 1080912 號',
+          approvedServiceType: 'AT_BUYER_HOME',
+          approvedAddress: null,
+          certExpiresAtOffsetDays: 365,
+          policeClearanceExpiresAtOffsetDays: 200,
+          studentOrDegreeVerified: true,
+          currentTotalChildren: 0,
+          currentUnder2Children: 0,
+          currentHasFullDayOrNight: false,
+          initialStatus: 'ONLINE_LIGHTING',
+          morningCoffeeStreak: 4,
+          distanceKm: 1.2,
+          coords: { x: 38, y: 42 }
+        },
+        {
+          id: 'prov_tc_elder_2',
+          serviceDomain: 'ELDERCARE',
+          name: '黃志明 銀髮陪診員',
+          role: 'ELDER_COMPANION',
+          avatarTag: '黃',
+          ratingBadge: '良民證＋台語流利 · 回購 14 家庭',
+          repurchaseCount: 14,
+          voiceIntroDurationSec: 14,
+          voiceTranscript: '「阿公阿嬤免煩惱！我台語國語都通，陪去中國醫或慈濟看診拿藥、散步聊天最拿手！」',
+          hourlyRateNTD: 300,
+          surgeBonusPercent: 15,
+          surgeEnabled: false,
+          nannyRegistryNo: null,
+          caregiverCertNo: null,
+          approvedServiceType: 'AT_BUYER_HOME',
+          approvedAddress: null,
+          certExpiresAtOffsetDays: 240,
+          policeClearanceExpiresAtOffsetDays: 180,
+          studentOrDegreeVerified: false,
+          currentTotalChildren: 0,
+          currentUnder2Children: 0,
+          currentHasFullDayOrNight: false,
+          initialStatus: 'ONLINE_LIGHTING',
+          morningCoffeeStreak: 3,
+          distanceKm: 1.7,
+          coords: { x: 64, y: 34 }
+        },
+        {
+          id: 'prov_tc_elder_3',
+          serviceDomain: 'ELDERCARE',
+          name: '張國強 照服協助員',
+          role: 'ELDER_CAREGIVER',
+          avatarTag: '強',
+          ratingBadge: '單一級照服技術士 · 應答 97%',
+          repurchaseCount: 16,
+          voiceIntroDurationSec: 15,
+          voiceTranscript: '「具備勞動部單一級照服技術士證，協助長輩起居移位與備餐最有經驗，隨叫隨到！」',
+          hourlyRateNTD: 400,
+          surgeBonusPercent: 20,
+          surgeEnabled: true,
+          nannyRegistryNo: null,
+          caregiverCertNo: '勞動部照服技術士第 178-004512 號',
+          approvedServiceType: 'AT_BUYER_HOME',
+          approvedAddress: null,
+          certExpiresAtOffsetDays: 420,
+          policeClearanceExpiresAtOffsetDays: 210,
+          studentOrDegreeVerified: true,
+          currentTotalChildren: 0,
+          currentUnder2Children: 0,
+          currentHasFullDayOrNight: false,
+          initialStatus: 'OFFLINE_DRAFT',
+          morningCoffeeStreak: 4,
+          distanceKm: 2.1,
+          coords: { x: 28, y: 62 }
+        },
+        {
+          id: 'prov_tc_elder_4_expired',
+          serviceDomain: 'ELDERCARE',
+          name: '吳美玲（測試C6過期）',
+          role: 'ELDER_CAREGIVER',
+          avatarTag: '美',
+          ratingBadge: '⚠️ 良民證逾期測試帳',
+          repurchaseCount: 5,
+          voiceIntroDurationSec: 12,
+          voiceTranscript: '「此帳號用於演示 C6 良民證或照服資格逾期遭系統硬阻擋無法亮燈。」',
+          hourlyRateNTD: 350,
+          surgeBonusPercent: 0,
+          surgeEnabled: false,
+          nannyRegistryNo: null,
+          caregiverCertNo: '中市照服結業字第 1060201 號',
+          approvedServiceType: 'AT_BUYER_HOME',
+          approvedAddress: null,
+          certExpiresAtOffsetDays: 90,
+          policeClearanceExpiresAtOffsetDays: -3,
+          studentOrDegreeVerified: true,
+          currentTotalChildren: 0,
+          currentUnder2Children: 0,
+          currentHasFullDayOrNight: false,
+          initialStatus: 'OFFLINE_DRAFT',
+          morningCoffeeStreak: 0,
+          distanceKm: 2.9,
+          coords: { x: 75, y: 70 }
+        },
+        {
           id: 'prov_tc_1',
+          serviceDomain: 'CHILDCARE',
           name: '林淑芬 保母',
           role: 'NANNY',
           avatarTag: '林',
@@ -101,6 +234,7 @@
         },
         {
           id: 'prov_tc_2',
+          serviceDomain: 'CHILDCARE',
           name: '陳語彤 陪玩姊姊',
           role: 'PLAYMATE',
           avatarTag: '陳',
@@ -127,6 +261,7 @@
         },
         {
           id: 'prov_tc_3',
+          serviceDomain: 'CHILDCARE',
           name: '張雅雯 到府保母',
           role: 'NANNY',
           avatarTag: '張',
@@ -153,6 +288,7 @@
         },
         {
           id: 'prov_tc_4_expired',
+          serviceDomain: 'CHILDCARE',
           name: '王美華（測試C1過期）',
           role: 'NANNY',
           avatarTag: '王',
@@ -192,6 +328,7 @@
         id: 'prov_kh_ops_backup',
         name: '周美玲（官方特約備援保母）',
         role: 'NANNY',
+        serviceDomain: 'CHILDCARE',
         avatarTag: '周',
         nannyRegistryNo: '高市居托登字第 1070619 號',
         hourlyRateNTD: 320,
@@ -201,9 +338,108 @@
         approvedAddress: null,
         distanceKm: 1.6
       },
+      backupElderCaregiver: {
+        id: 'prov_kh_elder_ops_backup',
+        name: '張麗華（官方特約備援照服員）',
+        role: 'ELDER_CAREGIVER',
+        serviceDomain: 'ELDERCARE',
+        avatarTag: '華',
+        caregiverCertNo: '高市照服結業字第 1100405 號',
+        hourlyRateNTD: 380,
+        surgeBonusPercent: 0,
+        surgeEnabled: false,
+        approvedServiceType: 'AT_BUYER_HOME',
+        approvedAddress: null,
+        distanceKm: 1.5
+      },
       seedProviders: [
         {
+          id: 'prov_kh_elder_1',
+          serviceDomain: 'ELDERCARE',
+          name: '林秀蘭 照服協助員',
+          role: 'ELDER_CAREGIVER',
+          avatarTag: '蘭',
+          ratingBadge: '單一級照服技術士 · 回購 19 家庭',
+          repurchaseCount: 19,
+          voiceIntroDurationSec: 15,
+          voiceTranscript: '「左營榮總與高醫陪診及居家生活協助 10 年經驗，協助移位與進食安全細心！」',
+          hourlyRateNTD: 380,
+          surgeBonusPercent: 15,
+          surgeEnabled: true,
+          nannyRegistryNo: null,
+          caregiverCertNo: '高市照服結業字第 1090330 號',
+          approvedServiceType: 'AT_BUYER_HOME',
+          approvedAddress: null,
+          certExpiresAtOffsetDays: 320,
+          policeClearanceExpiresAtOffsetDays: 180,
+          studentOrDegreeVerified: true,
+          currentTotalChildren: 0,
+          currentUnder2Children: 0,
+          currentHasFullDayOrNight: false,
+          initialStatus: 'ONLINE_LIGHTING',
+          morningCoffeeStreak: 3,
+          distanceKm: 1.3,
+          coords: { x: 44, y: 46 }
+        },
+        {
+          id: 'prov_kh_elder_2',
+          serviceDomain: 'ELDERCARE',
+          name: '周怡君 銀髮陪伴員',
+          role: 'ELDER_COMPANION',
+          avatarTag: '怡',
+          ratingBadge: '良民證＋台語陪聊 · 回購 12 家庭',
+          repurchaseCount: 12,
+          voiceIntroDurationSec: 13,
+          voiceTranscript: '「左營美術館陪長輩散步、高榮陪診掛號拿藥都找我，讓上班族子女安心！」',
+          hourlyRateNTD: 290,
+          surgeBonusPercent: 15,
+          surgeEnabled: false,
+          nannyRegistryNo: null,
+          caregiverCertNo: null,
+          approvedServiceType: 'AT_BUYER_HOME',
+          approvedAddress: null,
+          certExpiresAtOffsetDays: 200,
+          policeClearanceExpiresAtOffsetDays: 190,
+          studentOrDegreeVerified: false,
+          currentTotalChildren: 0,
+          currentUnder2Children: 0,
+          currentHasFullDayOrNight: false,
+          initialStatus: 'ONLINE_LIGHTING',
+          morningCoffeeStreak: 4,
+          distanceKm: 1.9,
+          coords: { x: 66, y: 56 }
+        },
+        {
+          id: 'prov_kh_elder_3',
+          serviceDomain: 'ELDERCARE',
+          name: '蔡明哲 照服協助員',
+          role: 'ELDER_CAREGIVER',
+          avatarTag: '哲',
+          ratingBadge: '照服結業證書 · 應答 96%',
+          repurchaseCount: 15,
+          voiceIntroDurationSec: 15,
+          voiceTranscript: '「高雄捷運紅線沿線 15 分鐘抵達，提供長輩短時生活協助與返家安全照應！」',
+          hourlyRateNTD: 390,
+          surgeBonusPercent: 20,
+          surgeEnabled: true,
+          nannyRegistryNo: null,
+          caregiverCertNo: '高市照服結業字第 1110722 號',
+          approvedServiceType: 'AT_BUYER_HOME',
+          approvedAddress: null,
+          certExpiresAtOffsetDays: 280,
+          policeClearanceExpiresAtOffsetDays: 140,
+          studentOrDegreeVerified: true,
+          currentTotalChildren: 0,
+          currentUnder2Children: 0,
+          currentHasFullDayOrNight: false,
+          initialStatus: 'OFFLINE_DRAFT',
+          morningCoffeeStreak: 4,
+          distanceKm: 2.5,
+          coords: { x: 32, y: 36 }
+        },
+        {
           id: 'prov_kh_1',
+          serviceDomain: 'CHILDCARE',
           name: '許靜怡 保母',
           role: 'NANNY',
           avatarTag: '許',
@@ -230,6 +466,7 @@
         },
         {
           id: 'prov_kh_2',
+          serviceDomain: 'CHILDCARE',
           name: '蔡佳恩 陪玩姊姊',
           role: 'PLAYMATE',
           avatarTag: '蔡',
@@ -256,6 +493,7 @@
         },
         {
           id: 'prov_kh_3',
+          serviceDomain: 'CHILDCARE',
           name: '吳秀蓮 到府保母',
           role: 'NANNY',
           avatarTag: '吳',
@@ -346,7 +584,9 @@
      */
     validateProviderCertification: function (provider, nowMs) {
       var blockers = [];
-      var basis = '《兒童及少年福利與權益保障法》第 25–26 條、《居家式托育服務提供者登記及管理辦法》';
+      var basis = (provider && provider.serviceDomain === 'ELDERCARE')
+        ? '《護理人員法》第 24/37 條 ×《長期照顧服務法》專業資格揭露規範'
+        : '《兒童及少年福利與權益保障法》第 25–26 條、《居家式托育服務提供者登記及管理辦法》';
 
       if (!provider) {
         return {
@@ -395,6 +635,14 @@
             legalBasis: basis
           });
         }
+      } else if (provider.role === 'ELDER_CAREGIVER') {
+        if (!provider.caregiverCertNo || !String(provider.caregiverCertNo).trim() || !provider.certExpiresAt || provider.certExpiresAt <= nowMs) {
+          blockers.push({
+            code: 'ERR_C6_CAREGIVER_CERT_INVALID',
+            message: '照顧服務員結業證書或單一級技術士證字號缺漏／逾期，依 C6 規範禁止承接生活協助。',
+            legalBasis: basis
+          });
+        }
       }
 
       return {
@@ -403,6 +651,7 @@
         meta: {
           role: provider.role,
           nannyRegistryNo: provider.nannyRegistryNo || null,
+          caregiverCertNo: provider.caregiverCertNo || null,
           policeValid: !!(provider.policeClearanceExpiresAt && provider.policeClearanceExpiresAt > nowMs)
         }
       };
@@ -420,6 +669,25 @@
     checkNannyCapacityLock: function (provider, requestChildCount, requestUnder2Count, isFullDayOrNight, serviceLocationType, isPrecheckOnly) {
       var basis = '《居家式托育服務提供者登記及管理辦法》第 7 條';
       var blockers = [];
+
+      if (provider.role === 'ELDER_COMPANION' || provider.role === 'ELDER_CAREGIVER') {
+        if (!isPrecheckOnly && serviceLocationType === 'PROVIDER_HOME') {
+          return {
+            allowed: false,
+            blockers: [{
+              code: 'ERR_C6_ELDER_IN_HOME_FORBIDDEN',
+              message: '銀髮陪伴／照服協助僅限前往長輩住所或門診陪診（不得於服務人員住家提供留宿或機構式照護）。',
+              legalBasis: '《長期照顧服務法》第 19、47 條'
+            }],
+            meta: { role: provider.role, lockedAddress: null }
+          };
+        }
+        return {
+          allowed: true,
+          blockers: [],
+          meta: { role: provider.role, lockedAddress: null }
+        };
+      }
 
       if (provider.role === 'PLAYMATE') {
         if (serviceLocationType === 'PROVIDER_HOME') {
@@ -517,17 +785,19 @@
     },
 
     /**
-     * C2+C3 買家雷達即時合規篩選器
+     * C2+C3+C6 買家雷達即時合規篩選器
      */
     filterAvailableProviders: function (providers, query, nowMs) {
       var available = [];
       var suppressedStats = {
         under2PlaymateHidden: 0,
+        companionPhysicalHidden: 0,
         capacityFullHidden: 0,
         locationMismatchHidden: 0,
         lockedOrOfflineHidden: 0
       };
 
+      var targetDomain = (query && query.serviceMode) || 'CHILDCARE';
       var regionId = query && query.regionId;
       var ageMonths = Number(query && query.childAgeMonths != null ? query.childAgeMonths : 15);
       var reqCount = Math.max(1, Number((query && query.requestChildCount) || 1));
@@ -538,10 +808,13 @@
       var reqUnder2 = Math.min(reqCount, Math.max(minUnder2, rawUnder2));
       var isFullDay = !!(query && query.isFullDayOrNight);
       var requestedLoc = (query && query.serviceLocationType) || 'ANY';
+      var elderMobility = (query && query.elderMobilityLevel) || 'INDEPENDENT';
+      var hasMildDementia = !!(query && query.hasMildDementia);
 
       for (var i = 0; i < providers.length; i++) {
         var p = providers[i];
         if (regionId && p.regionId !== regionId) continue;
+        if ((p.serviceDomain || 'CHILDCARE') !== targetDomain) continue;
 
         var isOnline = p.status === 'ONLINE_LIGHTING' || p.status === 'TTL_WARNING';
         var isUnlocked = p.activeLockOrderId == null;
@@ -554,6 +827,21 @@
         var certRes = LegalGuardrails.validateProviderCertification(p, nowMs);
         if (!certRes.allowed) {
           suppressedStats.lockedOrOfflineHidden++;
+          continue;
+        }
+
+        if (targetDomain === 'ELDERCARE') {
+          // C6: 若長輩需身體移位/擦澡或有輕度失智，強制屏蔽無照服資格之陪伴員
+          if ((elderMobility === 'PHYSICAL_CARE' || hasMildDementia) && p.role === 'ELDER_COMPANION') {
+            suppressedStats.companionPhysicalHidden++;
+            continue;
+          }
+          var elderLoc = 'BUYER_HOME';
+          available.push({
+            provider: p,
+            capacityMeta: { role: p.role, lockedAddress: null },
+            effectiveLocationType: elderLoc
+          });
           continue;
         }
 
@@ -651,17 +939,88 @@
     },
 
     /**
-     * C4 特種個資《個資法》第 6 條同意鎖
+     * C6 & C9 銀髮建檔硬鎖（嚴禁侵入性醫療行為 + 119緊急送醫授權）
      */
-    guardSensitiveMedicalFields: function (careCardInput, medicalConsentChecked) {
+    assertElderIntakeRules: function (draft) {
+      var blockers = [];
+      if (draft && draft.hasInvasiveMedicalNeed === true) {
+        blockers.push({
+          code: 'ERR_C6_INVASIVE_MEDICAL_FORBIDDEN',
+          message: '本平台嚴禁抽痰、打針（含胰島素）、更換鼻胃管／導尿管或任何侵入性醫療處置，依《醫師法》§28 及《護理人員法》§37 屬刑事紅線，系統已阻斷發單；請聯繫合法長照機構或居家護理所。',
+          legalBasis: '《醫師法》第 28 條 ×《護理人員法》第 37 條'
+        });
+      }
+      if (!draft || draft.elderEmergency119Consent !== true ||
+          !String(draft.emergencyContactName || '').trim() ||
+          !String(draft.emergencyContactPhone || '').trim()) {
+        blockers.push({
+          code: 'ERR_C9_EMERGENCY_119_REQUIRED',
+          message: '依 C9 銀髮安全規範，發單前必須填妥緊急聯絡人姓名與電話，並勾選「119 緊急直接送醫授權」。',
+          legalBasis: '《緊急醫療救護法》第 14-2 條 × 平台 C9 風險控管'
+        });
+      }
+      return {
+        allowed: blockers.length === 0,
+        blockers: blockers,
+        meta: { serviceDomain: 'ELDERCARE' }
+      };
+    },
+
+    /**
+     * C6 & C7 銀髮下單強制規則檢查
+     */
+    assertElderBookingRules: function (booking, provider) {
+      var blockers = [];
+      if (booking.hasInvasiveMedicalNeed === true) {
+        blockers.push({
+          code: 'ERR_C6_INVASIVE_MEDICAL_FORBIDDEN',
+          message: '含侵入性醫療或管路護理需求，依 C6 刑事紅線禁止透過本平台委託。',
+          legalBasis: '《醫師法》第 28 條 ×《護理人員法》第 37 條'
+        });
+      }
+      if (provider && provider.role === 'ELDER_COMPANION' &&
+          (booking.elderMobilityLevel === 'PHYSICAL_CARE' || booking.hasMildDementia)) {
+        blockers.push({
+          code: 'ERR_C6_COMPANION_PHYSICAL_FORBIDDEN',
+          message: '長輩需協助移位／擦澡或有輕度失智走失風險，依 C6 規範嚴禁派給無照服資格之陪伴員，請選擇具照服員資格之人員。',
+          legalBasis: '《護理人員法》第 24 條 × C6 雙軌隔離'
+        });
+      }
+      if (booking.elderNonInstitutionalConfirmed !== true) {
+        blockers.push({
+          code: 'ERR_C7_NON_INSTITUTIONAL_REQUIRED',
+          message: '請先勾選確認「本次為私人自費臨時陪伴／生活協助，非長照機構派案或政府長照 2.0 補助核銷」。',
+          legalBasis: '《長期照顧服務法》第 19、23、47 條'
+        });
+      }
+      if (booking.elderNoMedicalConfirmed !== true) {
+        blockers.push({
+          code: 'ERR_C6_NO_INVASIVE_CONFIRMED_REQUIRED',
+          message: '請先勾選確認「服務期間嚴禁抽痰、打針、換管路或醫療行為」。',
+          legalBasis: '《醫師法》第 28 條 ×《護理人員法》第 37 條'
+        });
+      }
+      return {
+        allowed: blockers.length === 0,
+        blockers: blockers,
+        meta: { role: provider ? provider.role : null }
+      };
+    },
+
+    /**
+     * C4/C8 特種個資《個資法》第 6 條同意鎖
+     */
+    guardSensitiveMedicalFields: function (careCardInput, medicalConsentChecked, serviceDomain) {
       var allergies = String((careCardInput && careCardInput.allergies) || '').trim();
       var medicalNotes = String((careCardInput && careCardInput.medicalNotes) || '').trim();
       if ((allergies.length > 0 || medicalNotes.length > 0) && medicalConsentChecked !== true) {
         return {
           allowed: false,
           blockers: [{
-            code: 'ERR_C4_ART6_CONSENT_REQUIRED',
-            message: '已填寫幼兒過敏史或醫療用藥備註，依《個資法》第 6 條須單獨勾選特種個資同意框後方可送出。',
+            code: serviceDomain === 'ELDERCARE' ? 'ERR_C8_ART6_CONSENT_REQUIRED' : 'ERR_C4_ART6_CONSENT_REQUIRED',
+            message: serviceDomain === 'ELDERCARE'
+              ? '已填寫長輩慢性病史、失智狀況或用藥備註，依《個資法》第 6 條（C8）須單獨勾選特種健康個資同意框後方可送出。'
+              : '已填寫幼兒過敏史或醫療用藥備註，依《個資法》第 6 條須單獨勾選特種個資同意框後方可送出。',
             legalBasis: '《個人資料保護法》第 6 條'
           }],
           meta: { hasSensitiveInput: true }
@@ -675,24 +1034,32 @@
     },
 
     /**
-     * C4 接單前檢視最小化遮罩 DTO
+     * C4/C8 接單前檢視最小化遮罩 DTO
      */
     getVisibleOrderForProvider: function (order, providerStatus) {
       if (!order) return null;
       var isPreAccept = order.status === 'WAIT_PROVIDER_ACCEPT' || providerStatus === 'PENDING_ACCEPT';
       var card = order.careCardSnapshot || {};
+      var isElder = order.serviceDomain === 'ELDERCARE';
+      var mobilityText = isElder
+        ? (ELDER_MOBILITY_LABELS[order.elderMobilityLevel] || '銀髮陪伴') + (order.hasMildDementia ? ' · 輕度失智留意' : '')
+        : '';
 
       if (order.isSensitiveMasked) {
         return {
           id: order.id,
           status: order.status,
+          serviceDomain: order.serviceDomain || 'CHILDCARE',
           isPreAcceptHidden: false,
           isSensitiveMasked: true,
           maskedAt: order.maskedAt,
           locationDisplay: MASKED_TEXT,
           allergiesDisplay: MASKED_TEXT,
           medicalNotesDisplay: MASKED_TEXT,
-          childLabel: card.childNickname + '（' + formatAgeLabel(order.childAgeMonths) + '）',
+          emergencyContactDisplay: MASKED_TEXT,
+          childLabel: isElder
+            ? (card.elderNickname || card.childNickname || '長輩') + '（' + mobilityText + '）'
+            : card.childNickname + '（' + formatAgeLabel(order.childAgeMonths) + '）',
           emergencyReason: order.emergencyReason
         };
       }
@@ -701,12 +1068,16 @@
         return {
           id: order.id,
           status: order.status,
+          serviceDomain: order.serviceDomain || 'CHILDCARE',
           isPreAcceptHidden: true,
           isSensitiveMasked: false,
           locationDisplay: (order.regionDistrictLabel || '指定生活圈') + ' · 距您 ' + (order.distanceKm || '1.5') + ' km（接單後解鎖完整地址）',
-          allergiesDisplay: (card.allergies && card.allergies.trim()) ? '🔒 已附安全交接卡，按「立即接單」後解鎖檢視' : '無填寫過敏史',
-          medicalNotesDisplay: (card.medicalNotes && card.medicalNotes.trim()) ? '🔒 醫療備註已加密，接單後解鎖' : '無填寫特殊用藥',
-          childLabel: formatAgeLabel(order.childAgeMonths) + '（' + order.requestChildCount + ' 位）',
+          allergiesDisplay: (card.allergies && card.allergies.trim())
+            ? (isElder ? '🔒 已附銀髮健康交接卡與 119 授權，接單後解鎖檢視' : '🔒 已附安全交接卡，按「立即接單」後解鎖檢視')
+            : (isElder ? '無填寫慢性病/過敏史' : '無填寫過敏史'),
+          medicalNotesDisplay: (card.medicalNotes && card.medicalNotes.trim()) ? '🔒 醫療／用藥備註已加密，接單後解鎖' : '無填寫特殊用藥',
+          emergencyContactDisplay: '🔒 119 送醫授權與緊急聯絡人接單後解鎖',
+          childLabel: isElder ? mobilityText : (formatAgeLabel(order.childAgeMonths) + '（' + order.requestChildCount + ' 位）'),
           emergencyReason: order.emergencyReason
         };
       }
@@ -714,18 +1085,24 @@
       return {
         id: order.id,
         status: order.status,
+        serviceDomain: order.serviceDomain || 'CHILDCARE',
         isPreAcceptHidden: false,
         isSensitiveMasked: false,
         locationDisplay: order.serviceAddressSnapshot || card.exactAddress || '已確認地址',
-        allergiesDisplay: (card.allergies && card.allergies.trim()) ? card.allergies : '無過敏紀錄',
+        allergiesDisplay: (card.allergies && card.allergies.trim()) ? card.allergies : (isElder ? '無慢性病/過敏紀錄' : '無過敏紀錄'),
         medicalNotesDisplay: (card.medicalNotes && card.medicalNotes.trim()) ? card.medicalNotes : '無特殊用藥備註',
-        childLabel: (card.childNickname || '寶寶') + ' · ' + formatAgeLabel(order.childAgeMonths),
+        emergencyContactDisplay: isElder
+          ? ((card.emergencyContactName || '緊急聯絡人') + ' ' + (card.emergencyContactPhone || '') + (card.preferredHospital ? ' · 指定醫院：' + card.preferredHospital : ''))
+          : '',
+        childLabel: isElder
+          ? ((card.elderNickname || '長輩') + ' · ' + mobilityText)
+          : ((card.childNickname || '寶寶') + ' · ' + formatAgeLabel(order.childAgeMonths)),
         emergencyReason: order.emergencyReason
       };
     },
 
     /**
-     * C4 結案滿 24 小時不可逆個資遮罩鎖
+     * C4/C8 結案滿 24 小時不可逆個資遮罩鎖
      */
     maskExpiredOrderSensitiveData: function (order, nowMs) {
       if (!order || order.completedAt == null || order.isSensitiveMasked) {
@@ -736,6 +1113,12 @@
         order.careCardSnapshot.allergies = MASKED_TEXT;
         order.careCardSnapshot.medicalNotes = MASKED_TEXT;
         order.careCardSnapshot.exactAddress = MASKED_TEXT;
+        if (order.careCardSnapshot.emergencyContactName) {
+          order.careCardSnapshot.emergencyContactName = MASKED_TEXT;
+        }
+        if (order.careCardSnapshot.emergencyContactPhone) {
+          order.careCardSnapshot.emergencyContactPhone = MASKED_TEXT;
+        }
         order.serviceAddressSnapshot = MASKED_TEXT;
         order.isSensitiveMasked = true;
         order.maskedAt = nowMs;
@@ -956,6 +1339,7 @@
         var isLit = status === 'ONLINE_LIGHTING' || status === 'TTL_WARNING';
         list.push({
           id: sp.id,
+          serviceDomain: sp.serviceDomain || 'CHILDCARE',
           regionId: reg.regionId,
           name: sp.name,
           role: sp.role,
@@ -967,7 +1351,8 @@
           hourlyRateNTD: sp.hourlyRateNTD,
           surgeBonusPercent: sp.surgeBonusPercent,
           surgeEnabled: sp.surgeEnabled,
-          nannyRegistryNo: sp.nannyRegistryNo,
+          nannyRegistryNo: sp.nannyRegistryNo || null,
+          caregiverCertNo: sp.caregiverCertNo || null,
           approvedServiceType: sp.approvedServiceType,
           approvedAddress: sp.approvedAddress,
           certExpiresAt: nowMs + sp.certExpiresAtOffsetDays * TWENTY_FOUR_HOURS_MS,
@@ -999,7 +1384,7 @@
     var reg = REGION_CONFIGS[regionId] || REGION_CONFIGS.taichung_beitun;
     return {
       buyerId: 'buyer_demo_lin',
-      buyerName: '林小姐（雙薪工程師媽媽）',
+      buyerName: '林小姐（雙薪工程師家庭）',
       regionId: regionId,
       childNickname: '小湯圓',
       birthYearMonth: birthYearMonthForAge(15, nowMs), // 1歲3個月 (15m) -> 預設測 <2歲屏蔽
@@ -1013,7 +1398,17 @@
       allergies: '',
       medicalNotes: '',
       medicalConsentChecked: false,
-      industryCategory: 'TECH_SEMI'
+      industryCategory: 'TECH_SEMI',
+      // 銀髮急援專屬欄位 (C6–C9)
+      elderNickname: '林爺爺（78 歲）',
+      elderMobilityLevel: 'ASSISTED_WALK',
+      hasMildDementia: false,
+      hasInvasiveMedicalNeed: false,
+      elderEmergencyReason: '外籍看護臨時休假請假',
+      elderEmergency119Consent: true,
+      emergencyContactName: '林小姐',
+      emergencyContactPhone: '0912-345-678',
+      preferredHospital: regionId === 'kaohsiung_zuoying' ? '高雄榮民總醫院' : '中國醫藥大學附設醫院'
     };
   }
 
@@ -1143,44 +1538,63 @@
 
   function seedMatched23hOrder(state, nowMs) {
     var reg = REGION_CONFIGS[state.regionId] || REGION_CONFIGS.taichung_beitun;
-    var nanny = state.providers.find(function (p) { return p.regionId === state.regionId && p.role === 'NANNY'; }) || state.providers[0];
+    var isElder = state.serviceMode === 'ELDERCARE';
+    var provider = state.providers.find(function (p) {
+      return p.regionId === state.regionId && (isElder ? p.role === 'ELDER_CAREGIVER' : p.role === 'NANNY');
+    }) || state.providers[0];
     var completedAt = nowMs - (23 * 3600 + 55 * 60) * 1000; // 23 小時 55 分前結案！剩 5 分鐘滿 24h
     var orderId = 'ord_23h_mask_demo';
 
     var order = {
       id: orderId,
+      serviceDomain: isElder ? 'ELDERCARE' : 'CHILDCARE',
       regionId: state.regionId,
       buyerId: 'buyer_demo_lin',
       buyerName: '林小姐（24h 遮罩臨界示範）',
-      providerId: nanny.id,
-      providerNameSnapshot: nanny.name,
-      providerRoleSnapshot: nanny.role,
+      providerId: provider.id,
+      providerNameSnapshot: provider.name,
+      providerRoleSnapshot: provider.role,
       status: 'CLOSED_ARCHIVED',
       childAgeMonths: 15,
       requestChildCount: 1,
       requestUnder2Count: 1,
       isFullDayOrNight: false,
+      elderMobilityLevel: 'ASSISTED_WALK',
+      hasMildDementia: false,
       preferredLocationMode: 'ANY',
-      serviceLocationType: nanny.approvedServiceType === 'IN_HOME' ? 'PROVIDER_HOME' : 'BUYER_HOME',
-      serviceAddressSnapshot: nanny.approvedServiceType === 'IN_HOME' ? nanny.approvedAddress : reg.buyerDefaultLocation.label,
+      serviceLocationType: provider.approvedServiceType === 'IN_HOME' ? 'PROVIDER_HOME' : 'BUYER_HOME',
+      serviceAddressSnapshot: provider.approvedServiceType === 'IN_HOME' ? provider.approvedAddress : reg.buyerDefaultLocation.label,
       regionDistrictLabel: reg.buyerDefaultLocation.district,
-      distanceKm: nanny.distanceKm,
-      emergencyReason: '寶寶突發過敏不適返家觀察',
-      careCardSnapshot: {
-        childNickname: '小湯圓',
-        allergies: '花生與奇異果過敏（禁止食用堅果製品）',
-        medicalNotes: '昨晚微燒 37.6°C，包包附醫生處方抗組織胺藥水',
-        exactAddress: reg.buyerDefaultLocation.label,
-        art6ConsentChecked: true
-      },
+      distanceKm: provider.distanceKm,
+      emergencyReason: isElder ? '外籍看護臨時休假請假' : '寶寶突發過敏不適返家觀察',
+      careCardSnapshot: isElder
+        ? {
+            elderNickname: '林爺爺（78 歲）',
+            allergies: '青黴素藥物過敏、第二型糖尿病留意低血糖',
+            medicalNotes: '飯後半小時提醒服用降血糖藥（嚴禁自行配藥）',
+            exactAddress: reg.buyerDefaultLocation.label,
+            emergencyContactName: '林小姐',
+            emergencyContactPhone: '0912-345-678',
+            preferredHospital: state.regionId === 'kaohsiung_zuoying' ? '高雄榮民總醫院' : '中國醫藥大學附設醫院',
+            art6ConsentChecked: true
+          }
+        : {
+            childNickname: '小湯圓',
+            allergies: '花生與奇異果過敏（禁止食用堅果製品）',
+            medicalNotes: '昨晚微燒 37.6°C，包包附醫生處方抗組織胺藥水',
+            exactAddress: reg.buyerDefaultLocation.label,
+            art6ConsentChecked: true
+          },
       playmateParentPresentConfirmed: false,
       playmateNoMedicalBathConfirmed: false,
+      elderNonInstitutionalConfirmed: isElder,
+      elderNoMedicalConfirmed: isElder,
       reassignCount: 0,
-      attemptedProviderIds: [nanny.id],
+      attemptedProviderIds: [provider.id],
       billingMode: state.featureFlags.billingMode,
       platformLockFeeNTD: 0,
       platformCommissionRate: 0,
-      hourlyRateSnapshot: computeEffectiveHourlyRate(nanny),
+      hourlyRateSnapshot: computeEffectiveHourlyRate(provider),
       directPaymentNotice: DIRECT_PAY_NOTICE,
       matchedAt: completedAt - 3 * 3600000,
       arrivedAt: completedAt - 3 * 3600000 + 600000,
@@ -1197,42 +1611,46 @@
       regionId: state.regionId,
       savedLeaveHours: 4,
       industryCategory: 'TECH_SEMI',
-      triggerReason: '幼兒園突發微燒通知接回',
+      triggerReason: isElder ? '外籍看護臨時休假請假' : '幼兒園突發微燒通知接回',
       positiveTag: 'SAFE_DETAIL',
       createdAt: completedAt + 300000
     });
     state.buyerFlow.stage = 'CLOSED_ARCHIVED';
     state.buyerFlow.activeOrderId = orderId;
-    state.ui.selectedProviderId = nanny.id;
+    state.ui.selectedProviderId = provider.id;
     state.ui.supplierTab = 'history';
 
     state.legalAuditLogs.push({
       id: uid('aud'),
-      ruleCode: 'C4',
+      ruleCode: isElder ? 'C8' : 'C4',
       actionType: 'PASSED',
       actorRole: 'BUYER',
       targetOrderId: orderId,
-      targetProviderId: nanny.id,
+      targetProviderId: provider.id,
       detail: '預載結案滿 23 小時 55 分鐘訂單（尚餘 5 分鐘滿 24h，快轉 +10m 或 +24h 即可見證自動永久遮罩）。',
       legalBasis: '《個人資料保護法》第 6 條',
       timestamp: nowMs
     });
   }
 
-  function buildInitialState(scenario, regionOverride, billingOverride) {
+  function buildInitialState(scenario, regionOverride, billingOverride, serviceModeOverride) {
     var baseNow = Date.now();
     var regionId = regionOverride && REGION_CONFIGS[regionOverride] ? regionOverride : 'taichung_beitun';
     var billingMode = billingOverride && BILLING_STRATEGIES[billingOverride] ? billingOverride : 'FREE_PROMO';
+    var serviceMode = (serviceModeOverride === 'CHILDCARE' || serviceModeOverride === 'ELDERCARE') ? serviceModeOverride : 'ELDERCARE';
     var sc = scenario || 'fresh';
     var providers = buildProvidersFromConfigs(baseNow, sc);
 
     var defaultProv = providers.find(function (p) {
-      return p.regionId === regionId && p.status === 'OFFLINE_DRAFT' && p.id.indexOf('expired') === -1;
+      return p.regionId === regionId && (p.serviceDomain || 'CHILDCARE') === serviceMode && p.status === 'OFFLINE_DRAFT' && p.id.indexOf('expired') === -1;
+    }) || providers.find(function (p) {
+      return p.regionId === regionId && (p.serviceDomain || 'CHILDCARE') === serviceMode;
     }) || providers.find(function (p) { return p.regionId === regionId; });
 
     var state = {
       schemaVersion: SCHEMA_VERSION,
       scenario: sc,
+      serviceMode: serviceMode,
       regionId: regionId,
       clockOffsetMs: 0,
       clockSpeed: 1,
@@ -1255,6 +1673,8 @@
         checkoutLocationType: 'BUYER_HOME',
         playmateParentPresentConfirmed: false,
         playmateNoMedicalBathConfirmed: false,
+        elderNonInstitutionalConfirmed: false,
+        elderNoMedicalConfirmed: false,
         fakeDoorModalOpen: false,
         fakeDoorVotedInModal: false,
         audioPlayingProviderId: null,
@@ -1420,12 +1840,12 @@
       if (res.masked) {
         maskedAny = true;
         appendAuditLog(
-          'C4',
+          ord.serviceDomain === 'ELDERCARE' ? 'C8' : 'C4',
           'MASK_EXECUTED',
           'SYSTEM_CRON',
           ord.id,
           ord.providerId,
-          '訂單結案滿 24 小時，系統已不可逆覆寫醫療過敏備註與完整地址為「***已依個資法遮罩***」。',
+          '訂單結案滿 24 小時，系統已不可逆覆寫健康病史、緊急聯絡與完整地址為「***已依個資法遮罩***」。',
           '《個人資料保護法》第 6 條'
         );
       }
@@ -1458,11 +1878,14 @@
 
     // 依買家原始條件搜尋尚未推送過之合規亮燈人員
     var query = {
+      serviceMode: order.serviceDomain || 'CHILDCARE',
       regionId: order.regionId,
       childAgeMonths: order.childAgeMonths,
       requestChildCount: order.requestChildCount,
       requestUnder2Count: order.requestUnder2Count,
       isFullDayOrNight: order.isFullDayOrNight,
+      elderMobilityLevel: order.elderMobilityLevel,
+      hasMildDementia: !!order.hasMildDementia,
       serviceLocationType: order.preferredLocationMode || order.serviceLocationType || 'ANY'
     };
     var radar = LegalGuardrails.filterAvailableProviders(_state.providers, query, nowMs);
@@ -1637,11 +2060,34 @@
     resetDemo: function (scenario, keepRegionAndBilling) {
       var reg = keepRegionAndBilling ? _state.regionId : (_state ? _state.regionId : 'taichung_beitun');
       var bill = keepRegionAndBilling ? _state.featureFlags.billingMode : (_state ? _state.featureFlags.billingMode : 'FREE_PROMO');
+      var mode = keepRegionAndBilling ? _state.serviceMode : (_state ? _state.serviceMode : 'ELDERCARE');
       var viewMode = _state ? _state.ui.viewMode : 'split';
-      _state = buildInitialState(scenario || 'fresh', reg, bill);
+      _state = buildInitialState(scenario || 'fresh', reg, bill, mode);
       _state.ui.viewMode = viewMode;
       setToast('info', '已載入場景：「' + (scenario || 'fresh') + '」');
       notify('reset');
+    },
+
+    setServiceMode: function (mode) {
+      if ((mode !== 'CHILDCARE' && mode !== 'ELDERCARE') || _state.serviceMode === mode) return;
+      _state.serviceMode = mode;
+      var defaultProv = _state.providers.find(function (p) {
+        return p.regionId === _state.regionId && (p.serviceDomain || 'CHILDCARE') === mode && p.status === 'OFFLINE_DRAFT' && p.id.indexOf('expired') === -1;
+      }) || _state.providers.find(function (p) {
+        return p.regionId === _state.regionId && (p.serviceDomain || 'CHILDCARE') === mode;
+      });
+      if (defaultProv) {
+        _state.ui.selectedProviderId = defaultProv.id;
+      }
+      _state.buyerFlow.stage = 'INTAKE_DRAFT';
+      _state.buyerFlow.activeOrderId = null;
+      _state.buyerFlow.lastGuardrailError = null;
+      _state.ui.selectedOrderProviderIdForCheckout = null;
+      _state.ui.audioPlayingProviderId = null;
+      setToast('info', mode === 'ELDERCARE'
+        ? '🧓 已切換至「銀髮急援」模式（含 C6–C9 長照與護理紅線硬鎖）'
+        : '👶 已切換至「親子急援」模式（含 C1–C5 兒少托育硬鎖）');
+      notify('service_mode_change');
     },
 
     setRegion: function (regionId) {
@@ -1653,16 +2099,20 @@
       if (_state.scenario === 'pre_50th_order' || _state.scenario === 'matched_23h' || _state.scenario === 'zero_supply') {
         var vm = _state.ui.viewMode;
         var bill = _state.featureFlags.billingMode;
-        _state = buildInitialState(_state.scenario, regionId, bill);
+        var sm = _state.serviceMode;
+        _state = buildInitialState(_state.scenario, regionId, bill, sm);
         _state.ui.viewMode = vm;
       } else {
         var defaultProv = _state.providers.find(function (p) {
-          return p.regionId === regionId && p.status === 'OFFLINE_DRAFT' && p.id.indexOf('expired') === -1;
-        }) || _state.providers.find(function (p) { return p.regionId === regionId; });
+          return p.regionId === regionId && (p.serviceDomain || 'CHILDCARE') === _state.serviceMode && p.status === 'OFFLINE_DRAFT' && p.id.indexOf('expired') === -1;
+        }) || _state.providers.find(function (p) {
+          return p.regionId === regionId && (p.serviceDomain || 'CHILDCARE') === _state.serviceMode;
+        });
         _state.ui.selectedProviderId = defaultProv ? defaultProv.id : null;
         _state.buyerDraft.regionId = regionId;
         _state.buyerDraft.exactAddress = reg.buyerDefaultLocation.label;
         _state.buyerDraft.regionDistrictLabel = reg.buyerDefaultLocation.district;
+        _state.buyerDraft.preferredHospital = regionId === 'kaohsiung_zuoying' ? '高雄榮民總醫院' : '中國醫藥大學附設醫院';
         if (_state.buyerFlow.stage === 'CHECKOUT_FLAG_GATE') {
           _state.buyerFlow.stage = 'RADAR_BROWSING';
         }
@@ -1728,6 +2178,8 @@
       var target = (sel && sel.status === 'ONLINE_LIGHTING' && sel.ttlRemainingSec > TTL_WARNING_THRESHOLD_SEC)
         ? sel
         : _state.providers.find(function (p) {
+            return p.regionId === _state.regionId && (p.serviceDomain || 'CHILDCARE') === _state.serviceMode && p.status === 'ONLINE_LIGHTING' && p.ttlRemainingSec > TTL_WARNING_THRESHOLD_SEC;
+          }) || _state.providers.find(function (p) {
             return p.regionId === _state.regionId && p.status === 'ONLINE_LIGHTING' && p.ttlRemainingSec > TTL_WARNING_THRESHOLD_SEC;
           });
 
@@ -1746,6 +2198,8 @@
       var target = (sel && (sel.status === 'ONLINE_LIGHTING' || sel.status === 'TTL_WARNING') && sel.ttlRemainingSec > 0)
         ? sel
         : _state.providers.find(function (p) {
+            return p.regionId === _state.regionId && (p.serviceDomain || 'CHILDCARE') === _state.serviceMode && (p.status === 'ONLINE_LIGHTING' || p.status === 'TTL_WARNING') && p.ttlRemainingSec > 0;
+          }) || _state.providers.find(function (p) {
             return p.regionId === _state.regionId && (p.status === 'ONLINE_LIGHTING' || p.status === 'TTL_WARNING') && p.ttlRemainingSec > 0;
           });
 
@@ -1825,13 +2279,14 @@
       if (!p) return { ok: false };
       var nowMs = getNowMs();
 
-      // Step 1: C1 資格檢核
+      // Step 1: C1 / C6 資格檢核
       var c1 = LegalGuardrails.validateProviderCertification(p, nowMs);
       if (!c1.allowed) {
         p.status = 'PRECHECK_BLOCKED';
         p.lastBlockedReason = c1.blockers;
+        var errRuleCode = p.serviceDomain === 'ELDERCARE' ? 'C6' : 'C1';
         appendAuditLog(
-          'C1',
+          errRuleCode,
           'BLOCKED',
           'PROVIDER',
           null,
@@ -1839,7 +2294,7 @@
           '攔截「' + p.name + '」亮燈請求：' + c1.blockers.map(function (b) { return b.code + '（' + b.message + '）'; }).join('；'),
           c1.blockers[0].legalBasis
         );
-        setToast('error', '🚨 C1 法務阻擋：' + c1.blockers[0].message);
+        setToast('error', '🚨 ' + errRuleCode + ' 法務阻擋：' + c1.blockers[0].message);
         notify('provider_blocked_c1');
         return { ok: false, blockers: c1.blockers };
       }
@@ -1870,13 +2325,15 @@
       p.lastSleepReason = null;
 
       appendAuditLog(
-        'C1/C3',
+        p.serviceDomain === 'ELDERCARE' ? 'C6' : 'C1/C3',
         'PASSED',
         'PROVIDER',
         null,
         p.id,
-        '「' + p.name + '」資格與名額檢核通過，成功開啟 45 分鐘安全空檔亮燈（時薪 $' + computeEffectiveHourlyRate(p) + '/hr）。',
-        '《兒少法》第 25–26 條 ×《居家托育辦法》第 7 條'
+        '「' + p.name + '」資格檢核通過，成功開啟 45 分鐘安全空檔亮燈（時薪 $' + computeEffectiveHourlyRate(p) + '/hr）。',
+        p.serviceDomain === 'ELDERCARE'
+          ? '《護理人員法》×《長期照顧服務法》雙軌隔離'
+          : '《兒少法》第 25–26 條 ×《居家托育辦法》第 7 條'
       );
       setToast('success', '✅ ' + p.name + ' 已亮燈上線（45:00 空檔倒數開始），左側買家雷達已同步更新！');
       notify('provider_online');
@@ -2040,22 +2497,44 @@
     fillSampleAllergy: function () {
       var d = _state.buyerDraft;
       if (!d.medicalConsentChecked) return;
-      d.allergies = '對花生、堅果過敏（禁食相關製品）';
-      d.medicalNotes = '隨身背包備有抗組織胺藥水，若有紅疹請先致電家長確認';
+      if (_state.serviceMode === 'ELDERCARE') {
+        d.allergies = '高血壓、第二型糖尿病、對青黴素過敏';
+        d.medicalNotes = '飯後半小時提醒服用降血糖藥（僅口頭提醒，嚴禁自行配藥）';
+      } else {
+        d.allergies = '對花生、堅果過敏（禁食相關製品）';
+        d.medicalNotes = '隨身背包備有抗組織胺藥水，若有紅疹請先致電家長確認';
+      }
       _state.buyerFlow.lastGuardrailError = null;
       notify('buyer_fill_sample');
     },
 
     submitIntakeToRadar: function () {
       var d = _state.buyerDraft;
+      var mode = _state.serviceMode || 'CHILDCARE';
+
+      if (mode === 'ELDERCARE') {
+        var elderIntake = LegalGuardrails.assertElderIntakeRules(d);
+        if (!elderIntake.allowed) {
+          var firstBlocker = elderIntake.blockers[0];
+          var codePrefix = firstBlocker.code.indexOf('C9') >= 0 ? 'C9' : 'C6';
+          _state.buyerFlow.lastGuardrailError = firstBlocker;
+          appendAuditLog(codePrefix, 'BLOCKED', 'BUYER', null, null, '攔截銀髮急援建檔送出：' + firstBlocker.message, firstBlocker.legalBasis);
+          setToast('error', '🚨 ' + codePrefix + ' 法務阻擋：' + firstBlocker.message);
+          notify('buyer_elder_blocked');
+          return { ok: false, blockers: elderIntake.blockers };
+        }
+      }
+
       var c4Res = LegalGuardrails.guardSensitiveMedicalFields(
         { allergies: d.allergies, medicalNotes: d.medicalNotes },
-        d.medicalConsentChecked
+        d.medicalConsentChecked,
+        mode
       );
       if (!c4Res.allowed) {
+        var cCode = mode === 'ELDERCARE' ? 'C8' : 'C4';
         _state.buyerFlow.lastGuardrailError = c4Res.blockers[0];
         appendAuditLog(
-          'C4',
+          cCode,
           'BLOCKED',
           'BUYER',
           null,
@@ -2069,16 +2548,18 @@
       }
 
       _state.buyerFlow.lastGuardrailError = null;
-      _state.ui.radarLocationFilter = d.preferredLocationMode || 'ANY';
+      _state.ui.radarLocationFilter = mode === 'ELDERCARE' ? 'BUYER_HOME' : (d.preferredLocationMode || 'ANY');
       _state.buyerFlow.stage = 'RADAR_BROWSING';
       appendAuditLog(
-        'C4',
+        mode === 'ELDERCARE' ? 'C6/C8/C9' : 'C4',
         'PASSED',
         'BUYER',
         null,
         null,
-        '防災安全交接卡建檔完成（幼兒月齡：' + computeAgeMonths(d.birthYearMonth, getNowMs()) + ' 個月' + (d.medicalConsentChecked ? '，已取得第 6 條醫療個資同意' : '，未填醫療特種個資') + '）。',
-        '《個人資料保護法》第 6 條'
+        mode === 'ELDERCARE'
+          ? '銀髮急援交接卡建檔完成（行動能力：' + (ELDER_MOBILITY_LABELS[d.elderMobilityLevel] || d.elderMobilityLevel) + (d.hasMildDementia ? '，含輕度失智留意' : '') + '，已勾 119 緊急送醫授權）。'
+          : '防災安全交接卡建檔完成（幼兒月齡：' + computeAgeMonths(d.birthYearMonth, getNowMs()) + ' 個月' + (d.medicalConsentChecked ? '，已取得第 6 條醫療個資同意' : '，未填醫療特種個資') + '）。',
+        mode === 'ELDERCARE' ? '《個人資料保護法》第 6 條 ×《緊急醫療救護法》第 14-2 條' : '《個人資料保護法》第 6 條'
       );
       notify('buyer_enter_radar');
       return { ok: true };
@@ -2108,6 +2589,8 @@
       _state.ui.selectedOrderProviderIdForCheckout = p.id;
       _state.ui.playmateParentPresentConfirmed = false;
       _state.ui.playmateNoMedicalBathConfirmed = false;
+      _state.ui.elderNonInstitutionalConfirmed = false;
+      _state.ui.elderNoMedicalConfirmed = false;
       _state.ui.fakeDoorModalOpen = false;
       _state.ui.fakeDoorVotedInModal = false;
       _state.buyerFlow.lastGuardrailError = null;
@@ -2139,6 +2622,8 @@
       if (patch.checkoutLocationType != null) _state.ui.checkoutLocationType = patch.checkoutLocationType;
       if (patch.playmateParentPresentConfirmed != null) _state.ui.playmateParentPresentConfirmed = !!patch.playmateParentPresentConfirmed;
       if (patch.playmateNoMedicalBathConfirmed != null) _state.ui.playmateNoMedicalBathConfirmed = !!patch.playmateNoMedicalBathConfirmed;
+      if (patch.elderNonInstitutionalConfirmed != null) _state.ui.elderNonInstitutionalConfirmed = !!patch.elderNonInstitutionalConfirmed;
+      if (patch.elderNoMedicalConfirmed != null) _state.ui.elderNoMedicalConfirmed = !!patch.elderNoMedicalConfirmed;
       _state.buyerFlow.lastGuardrailError = null;
       notify('checkout_options');
     },
@@ -2215,62 +2700,93 @@
       }
 
       var d = _state.buyerDraft;
+      var mode = _state.serviceMode || 'CHILDCARE';
+      var isElder = mode === 'ELDERCARE' || p.serviceDomain === 'ELDERCARE';
       var ageMonths = computeAgeMonths(d.birthYearMonth, nowMs);
       var effectiveChildCount = Math.max(1, Math.min(4, Number(d.requestChildCount || 1)));
       var effectiveUnder2 = Math.min(effectiveChildCount, Math.max(Number(d.requestUnder2Count || 0), ageMonths < 24 ? 1 : 0));
-      var locType = _state.ui.checkoutLocationType;
+      var locType = isElder ? 'BUYER_HOME' : _state.ui.checkoutLocationType;
 
-      // C4 檢查
+      // C4 / C8 檢查
       var c4 = LegalGuardrails.guardSensitiveMedicalFields(
         { allergies: d.allergies, medicalNotes: d.medicalNotes },
-        d.medicalConsentChecked
+        d.medicalConsentChecked,
+        isElder ? 'ELDERCARE' : 'CHILDCARE'
       );
       if (!c4.allowed) {
         _state.buyerFlow.lastGuardrailError = c4.blockers[0];
-        appendAuditLog('C4', 'BLOCKED', 'BUYER', null, p.id, c4.blockers[0].message, c4.blockers[0].legalBasis);
+        appendAuditLog(isElder ? 'C8' : 'C4', 'BLOCKED', 'BUYER', null, p.id, c4.blockers[0].message, c4.blockers[0].legalBasis);
         notify('checkout_blocked_c4');
         return { ok: false, blockers: c4.blockers };
       }
 
-      // C2 陪玩檢查（含同行未滿 2 歲幼兒檢查）
-      var c2 = LegalGuardrails.assertPlaymateBookingRules({
-        childAgeMonths: ageMonths,
-        requestUnder2Count: effectiveUnder2,
-        serviceLocationType: locType,
-        playmateParentPresentConfirmed: _state.ui.playmateParentPresentConfirmed,
-        playmateNoMedicalBathConfirmed: _state.ui.playmateNoMedicalBathConfirmed
-      }, p);
-      if (!c2.allowed) {
-        _state.buyerFlow.lastGuardrailError = c2.blockers[0];
-        appendAuditLog('C2', 'BLOCKED', 'BUYER', null, p.id, '結帳攔截：' + c2.blockers[0].message, c2.blockers[0].legalBasis);
-        setToast('error', '🛡️ C2 安全鎖攔截：' + c2.blockers[0].message);
-        notify('checkout_blocked_c2');
-        return { ok: false, blockers: c2.blockers };
-      }
+      var lockedAddress = d.exactAddress;
+      if (isElder) {
+        var elderIntakeChk = LegalGuardrails.assertElderIntakeRules(d);
+        if (!elderIntakeChk.allowed) {
+          _state.buyerFlow.lastGuardrailError = elderIntakeChk.blockers[0];
+          appendAuditLog('C6/C9', 'BLOCKED', 'BUYER', null, p.id, '銀髮結帳攔截：' + elderIntakeChk.blockers[0].message, elderIntakeChk.blockers[0].legalBasis);
+          setToast('error', '🚨 ' + elderIntakeChk.blockers[0].message);
+          notify('checkout_blocked_elder');
+          return { ok: false, blockers: elderIntakeChk.blockers };
+        }
+        var elderChk = LegalGuardrails.assertElderBookingRules({
+          hasInvasiveMedicalNeed: !!d.hasInvasiveMedicalNeed,
+          elderMobilityLevel: d.elderMobilityLevel || 'INDEPENDENT',
+          hasMildDementia: !!d.hasMildDementia,
+          elderNonInstitutionalConfirmed: _state.ui.elderNonInstitutionalConfirmed,
+          elderNoMedicalConfirmed: _state.ui.elderNoMedicalConfirmed
+        }, p);
+        if (!elderChk.allowed) {
+          var eCode = elderChk.blockers[0].code.indexOf('C7') >= 0 ? 'C7' : 'C6';
+          _state.buyerFlow.lastGuardrailError = elderChk.blockers[0];
+          appendAuditLog(eCode, 'BLOCKED', 'BUYER', null, p.id, '銀髮結帳攔截：' + elderChk.blockers[0].message, elderChk.blockers[0].legalBasis);
+          setToast('error', '🚨 ' + eCode + ' 安全鎖攔截：' + elderChk.blockers[0].message);
+          notify('checkout_blocked_elder');
+          return { ok: false, blockers: elderChk.blockers };
+        }
+      } else {
+        // C2 陪玩檢查（含同行未滿 2 歲幼兒檢查）
+        var c2 = LegalGuardrails.assertPlaymateBookingRules({
+          childAgeMonths: ageMonths,
+          requestUnder2Count: effectiveUnder2,
+          serviceLocationType: locType,
+          playmateParentPresentConfirmed: _state.ui.playmateParentPresentConfirmed,
+          playmateNoMedicalBathConfirmed: _state.ui.playmateNoMedicalBathConfirmed
+        }, p);
+        if (!c2.allowed) {
+          _state.buyerFlow.lastGuardrailError = c2.blockers[0];
+          appendAuditLog('C2', 'BLOCKED', 'BUYER', null, p.id, '結帳攔截：' + c2.blockers[0].message, c2.blockers[0].legalBasis);
+          setToast('error', '🛡️ C2 安全鎖攔截：' + c2.blockers[0].message);
+          notify('checkout_blocked_c2');
+          return { ok: false, blockers: c2.blockers };
+        }
 
-      // C3 保母名額與地址鎖檢查
-      var c3 = LegalGuardrails.checkNannyCapacityLock(
-        p,
-        effectiveChildCount,
-        effectiveUnder2,
-        !!d.isFullDayOrNight,
-        locType,
-        false
-      );
-      if (!c3.allowed) {
-        _state.buyerFlow.lastGuardrailError = c3.blockers[0];
-        appendAuditLog('C3', 'BLOCKED', 'BUYER', null, p.id, '結帳攔截：' + c3.blockers[0].message, c3.blockers[0].legalBasis);
-        setToast('error', '🚨 C3 容量/地點鎖攔截：' + c3.blockers[0].message);
-        notify('checkout_blocked_c3');
-        return { ok: false, blockers: c3.blockers };
+        // C3 保母名額與地址鎖檢查
+        var c3 = LegalGuardrails.checkNannyCapacityLock(
+          p,
+          effectiveChildCount,
+          effectiveUnder2,
+          !!d.isFullDayOrNight,
+          locType,
+          false
+        );
+        if (!c3.allowed) {
+          _state.buyerFlow.lastGuardrailError = c3.blockers[0];
+          appendAuditLog('C3', 'BLOCKED', 'BUYER', null, p.id, '結帳攔截：' + c3.blockers[0].message, c3.blockers[0].legalBasis);
+          setToast('error', '🚨 C3 容量/地點鎖攔截：' + c3.blockers[0].message);
+          notify('checkout_blocked_c3');
+          return { ok: false, blockers: c3.blockers };
+        }
+        lockedAddress = c3.meta.lockedAddress || d.exactAddress;
       }
 
       var billingEval = evaluateCheckoutBilling(_state.featureFlags.billingMode, _state.buyerProfile);
       var orderId = uid('ord');
-      var lockedAddress = c3.meta.lockedAddress || d.exactAddress;
 
       var order = {
         id: orderId,
+        serviceDomain: isElder ? 'ELDERCARE' : 'CHILDCARE',
         regionId: _state.regionId,
         buyerId: _state.buyerProfile.id,
         buyerName: d.buyerName,
@@ -2282,22 +2798,37 @@
         requestChildCount: effectiveChildCount,
         requestUnder2Count: effectiveUnder2,
         isFullDayOrNight: !!d.isFullDayOrNight,
-        preferredLocationMode: d.preferredLocationMode || 'ANY',
+        elderMobilityLevel: d.elderMobilityLevel || 'INDEPENDENT',
+        hasMildDementia: !!d.hasMildDementia,
+        preferredLocationMode: isElder ? 'BUYER_HOME' : (d.preferredLocationMode || 'ANY'),
         serviceLocationType: locType,
         serviceAddressSnapshot: lockedAddress,
         regionDistrictLabel: d.regionDistrictLabel,
         distanceKm: p.distanceKm,
-        emergencyReason: d.emergencyReason,
+        emergencyReason: isElder ? (d.elderEmergencyReason || '外籍看護臨時休假請假') : d.emergencyReason,
         industryCategory: d.industryCategory || 'TECH_SEMI',
-        careCardSnapshot: {
-          childNickname: d.childNickname || '寶寶',
-          allergies: d.medicalConsentChecked ? (d.allergies || '') : '',
-          medicalNotes: d.medicalConsentChecked ? (d.medicalNotes || '') : '',
-          exactAddress: d.exactAddress,
-          art6ConsentChecked: !!d.medicalConsentChecked
-        },
+        careCardSnapshot: isElder
+          ? {
+              elderNickname: d.elderNickname || '長輩',
+              allergies: d.medicalConsentChecked ? (d.allergies || '') : '',
+              medicalNotes: d.medicalConsentChecked ? (d.medicalNotes || '') : '',
+              exactAddress: d.exactAddress,
+              emergencyContactName: d.emergencyContactName || '',
+              emergencyContactPhone: d.emergencyContactPhone || '',
+              preferredHospital: d.preferredHospital || '',
+              art6ConsentChecked: !!d.medicalConsentChecked
+            }
+          : {
+              childNickname: d.childNickname || '寶寶',
+              allergies: d.medicalConsentChecked ? (d.allergies || '') : '',
+              medicalNotes: d.medicalConsentChecked ? (d.medicalNotes || '') : '',
+              exactAddress: d.exactAddress,
+              art6ConsentChecked: !!d.medicalConsentChecked
+            },
         playmateParentPresentConfirmed: !!_state.ui.playmateParentPresentConfirmed,
         playmateNoMedicalBathConfirmed: !!_state.ui.playmateNoMedicalBathConfirmed,
+        elderNonInstitutionalConfirmed: !!_state.ui.elderNonInstitutionalConfirmed,
+        elderNoMedicalConfirmed: !!_state.ui.elderNoMedicalConfirmed,
         reassignCount: 0,
         attemptedProviderIds: [p.id],
         billingMode: _state.featureFlags.billingMode,
@@ -2323,15 +2854,14 @@
       _state.buyerFlow.stage = 'WAIT_PROVIDER_ACCEPT';
       _state.ui.audioPlayingProviderId = null;
 
-      // 為了雙機訪談便利，若目前供給機正停在別的人員且該人員還在待命，保留選中提示，並於供給端自動顯示閃電急單橫幅
       appendAuditLog(
-        'C2/C3/C5',
+        isElder ? 'C6/C7/C8/C9' : 'C2/C3/C5',
         'PASSED',
         'BUYER',
         orderId,
         p.id,
         '建立急單並原子鎖定「' + p.name + '」（軟體鎖單費 $' + billingEval.feeDueNowNTD + '，人員尾款採 3-A 現場直付）。',
-        '全合規檢核通過'
+        isElder ? 'C6-C9 銀髮合規檢核通過' : '全合規檢核通過'
       );
       setToast('info', '⚡ 已送出鎖單！右側供給手機已收到 5:00 急單通知');
       notify('order_locked');
@@ -2361,43 +2891,60 @@
     triggerOpsFallbackFromZeroSupply: function () {
       var nowMs = getNowMs();
       var d = _state.buyerDraft;
+      var isElder = _state.serviceMode === 'ELDERCARE';
       var orderId = uid('ord_ops');
       var order = {
         id: orderId,
+        serviceDomain: isElder ? 'ELDERCARE' : 'CHILDCARE',
         regionId: _state.regionId,
         buyerId: _state.buyerProfile.id,
         buyerName: d.buyerName,
         providerId: null,
-        providerNameSnapshot: '待營運指派特約備援',
-        providerRoleSnapshot: 'NANNY',
+        providerNameSnapshot: isElder ? '待營運指派特約備援照服員' : '待營運指派特約備援',
+        providerRoleSnapshot: isElder ? 'ELDER_CAREGIVER' : 'NANNY',
         status: 'OPS_MANUAL_INTERVENTION',
         opsInterventionReason: '目前區域雷達 0 人亮燈，買家呼叫營運人工緊急兜底調度。',
         childAgeMonths: computeAgeMonths(d.birthYearMonth, nowMs),
         requestChildCount: d.requestChildCount,
         requestUnder2Count: d.requestUnder2Count,
         isFullDayOrNight: !!d.isFullDayOrNight,
-        preferredLocationMode: d.preferredLocationMode || 'ANY',
+        elderMobilityLevel: d.elderMobilityLevel || 'INDEPENDENT',
+        hasMildDementia: !!d.hasMildDementia,
+        preferredLocationMode: isElder ? 'BUYER_HOME' : (d.preferredLocationMode || 'ANY'),
         serviceLocationType: 'BUYER_HOME',
         serviceAddressSnapshot: d.exactAddress,
         regionDistrictLabel: d.regionDistrictLabel,
         distanceKm: 1.5,
-        emergencyReason: d.emergencyReason,
+        emergencyReason: isElder ? (d.elderEmergencyReason || '外籍看護臨時休假請假') : d.emergencyReason,
         industryCategory: d.industryCategory || 'TECH_SEMI',
-        careCardSnapshot: {
-          childNickname: d.childNickname || '寶寶',
-          allergies: d.medicalConsentChecked ? (d.allergies || '') : '',
-          medicalNotes: d.medicalConsentChecked ? (d.medicalNotes || '') : '',
-          exactAddress: d.exactAddress,
-          art6ConsentChecked: !!d.medicalConsentChecked
-        },
+        careCardSnapshot: isElder
+          ? {
+              elderNickname: d.elderNickname || '長輩',
+              allergies: d.medicalConsentChecked ? (d.allergies || '') : '',
+              medicalNotes: d.medicalConsentChecked ? (d.medicalNotes || '') : '',
+              exactAddress: d.exactAddress,
+              emergencyContactName: d.emergencyContactName || '',
+              emergencyContactPhone: d.emergencyContactPhone || '',
+              preferredHospital: d.preferredHospital || '',
+              art6ConsentChecked: !!d.medicalConsentChecked
+            }
+          : {
+              childNickname: d.childNickname || '寶寶',
+              allergies: d.medicalConsentChecked ? (d.allergies || '') : '',
+              medicalNotes: d.medicalConsentChecked ? (d.medicalNotes || '') : '',
+              exactAddress: d.exactAddress,
+              art6ConsentChecked: !!d.medicalConsentChecked
+            },
         playmateParentPresentConfirmed: false,
         playmateNoMedicalBathConfirmed: false,
+        elderNonInstitutionalConfirmed: isElder,
+        elderNoMedicalConfirmed: isElder,
         reassignCount: 0,
         attemptedProviderIds: [],
         billingMode: _state.featureFlags.billingMode,
         platformLockFeeNTD: evaluateCheckoutBilling(_state.featureFlags.billingMode, _state.buyerProfile).feeDueNowNTD,
         platformCommissionRate: 0,
-        hourlyRateSnapshot: 320,
+        hourlyRateSnapshot: isElder ? 380 : 320,
         directPaymentNotice: DIRECT_PAY_NOTICE,
         matchedAt: null,
         arrivedAt: null,
@@ -2468,36 +3015,41 @@
       var ord = getOrderById(orderId);
       if (!ord || ord.status !== 'OPS_MANUAL_INTERVENTION') return;
       var reg = REGION_CONFIGS[ord.regionId] || REGION_CONFIGS.taichung_beitun;
-      var backup = reg.backupNanny;
+      var isElder = ord.serviceDomain === 'ELDERCARE';
+      var backup = isElder ? reg.backupElderCaregiver : reg.backupNanny;
       var nowMs = getNowMs();
 
       ord.providerId = backup.id;
       ord.providerNameSnapshot = backup.name;
-      ord.providerRoleSnapshot = 'NANNY';
+      ord.providerRoleSnapshot = backup.role;
       ord.hourlyRateSnapshot = backup.hourlyRateNTD;
       ord.serviceLocationType = 'BUYER_HOME';
       ord.serviceAddressSnapshot = ord.careCardSnapshot.exactAddress;
       ord.status = 'MATCHED_CONFIRMED';
       ord.matchedAt = nowMs;
-      ord.opsInterventionNote = note || '營運緊急啟動區域特約備援保母上線支援';
+      ord.opsInterventionNote = note || (isElder ? '營運緊急啟動區域特約備援照服員上線支援' : '營運緊急啟動區域特約備援保母上線支援');
 
       // 若該備援尚未加入 providers 池，暫時建一張實體以便右側供給機也能切換打卡結案！
       var existingBackup = getProviderById(backup.id);
       if (!existingBackup) {
         existingBackup = {
           id: backup.id,
+          serviceDomain: isElder ? 'ELDERCARE' : 'CHILDCARE',
           regionId: ord.regionId,
           name: backup.name,
-          role: 'NANNY',
+          role: backup.role,
           avatarTag: backup.avatarTag,
           ratingBadge: '官方認證緊急備援 · 隨時待命',
           repurchaseCount: 32,
           voiceIntroDurationSec: 15,
-          voiceTranscript: '「您好！我是平台緊急備援調度保母，已收到營運中心指派，立即前往支援！」',
+          voiceTranscript: isElder
+            ? '「您好！我是平台緊急備援調度照服員，已收到營運中心指派，立即前往協助！」'
+            : '「您好！我是平台緊急備援調度保母，已收到營運中心指派，立即前往支援！」',
           hourlyRateNTD: backup.hourlyRateNTD,
           surgeBonusPercent: 0,
           surgeEnabled: false,
-          nannyRegistryNo: backup.nannyRegistryNo,
+          nannyRegistryNo: backup.nannyRegistryNo || null,
+          caregiverCertNo: backup.caregiverCertNo || null,
           approvedServiceType: 'AT_BUYER_HOME',
           approvedAddress: null,
           certExpiresAt: nowMs + 365 * TWENTY_FOUR_HOURS_MS,
@@ -2556,10 +3108,12 @@
       }
       var nowMs = getNowMs();
       var reg = REGION_CONFIGS[_state.regionId] || REGION_CONFIGS.taichung_beitun;
+      var isElder = p.serviceDomain === 'ELDERCARE';
       var orderId = uid('ord_sim');
-      var locType = p.approvedServiceType === 'IN_HOME' ? 'PROVIDER_HOME' : 'BUYER_HOME';
+      var locType = (!isElder && p.approvedServiceType === 'IN_HOME') ? 'PROVIDER_HOME' : 'BUYER_HOME';
       var order = {
         id: orderId,
+        serviceDomain: isElder ? 'ELDERCARE' : 'CHILDCARE',
         regionId: _state.regionId,
         buyerId: 'buyer_sim_interview',
         buyerName: '王先生（訪談模擬急單）',
@@ -2571,22 +3125,37 @@
         requestChildCount: 1,
         requestUnder2Count: p.role === 'PLAYMATE' ? 0 : 1,
         isFullDayOrNight: false,
-        preferredLocationMode: 'ANY',
+        elderMobilityLevel: p.role === 'ELDER_CAREGIVER' ? 'PHYSICAL_CARE' : 'INDEPENDENT',
+        hasMildDementia: false,
+        preferredLocationMode: isElder ? 'BUYER_HOME' : 'ANY',
         serviceLocationType: locType,
         serviceAddressSnapshot: locType === 'PROVIDER_HOME' ? p.approvedAddress : reg.buyerDefaultLocation.label,
         regionDistrictLabel: reg.buyerDefaultLocation.district,
         distanceKm: p.distanceKm,
-        emergencyReason: '突發會議撞期需要緊急後援 3 小時',
+        emergencyReason: isElder ? '外籍看護臨時休假請假 3 小時' : '突發會議撞期需要緊急後援 3 小時',
         industryCategory: 'TECH_SEMI',
-        careCardSnapshot: {
-          childNickname: '小星',
-          allergies: '輕微乳糖不耐（請避開鮮奶）',
-          medicalNotes: '午睡習慣抱安撫巾',
-          exactAddress: reg.buyerDefaultLocation.label,
-          art6ConsentChecked: true
-        },
+        careCardSnapshot: isElder
+          ? {
+              elderNickname: '王爺爺（81 歲）',
+              allergies: '輕度高血壓、對海鮮過敏',
+              medicalNotes: '需協助上下輪椅移位（已勾 119 緊急送醫授權）',
+              exactAddress: reg.buyerDefaultLocation.label,
+              emergencyContactName: '王先生',
+              emergencyContactPhone: '0922-888-777',
+              preferredHospital: _state.regionId === 'kaohsiung_zuoying' ? '高雄榮民總醫院' : '中國醫藥大學附設醫院',
+              art6ConsentChecked: true
+            }
+          : {
+              childNickname: '小星',
+              allergies: '輕微乳糖不耐（請避開鮮奶）',
+              medicalNotes: '午睡習慣抱安撫巾',
+              exactAddress: reg.buyerDefaultLocation.label,
+              art6ConsentChecked: true
+            },
         playmateParentPresentConfirmed: p.role === 'PLAYMATE',
         playmateNoMedicalBathConfirmed: p.role === 'PLAYMATE',
+        elderNonInstitutionalConfirmed: isElder,
+        elderNoMedicalConfirmed: isElder,
         reassignCount: 0,
         attemptedProviderIds: [p.id],
         billingMode: _state.featureFlags.billingMode,
@@ -2655,6 +3224,7 @@
     TWENTY_FOUR_HOURS_MS: TWENTY_FOUR_HOURS_MS,
     MASKED_TEXT: MASKED_TEXT,
     DIRECT_PAY_NOTICE: DIRECT_PAY_NOTICE,
+    ELDER_MOBILITY_LABELS: ELDER_MOBILITY_LABELS,
     BILLING_STRATEGIES: BILLING_STRATEGIES,
     REGION_CONFIGS: REGION_CONFIGS,
     LegalGuardrails: LegalGuardrails,

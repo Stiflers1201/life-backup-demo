@@ -89,6 +89,10 @@
       return '<button type="button" class="ctrl-btn ' + (active ? 'active-coral' : '') + '" data-action="setBillingMode" data-value="' + esc(bk) + '">' + esc(b.shortLabel) + '</button>';
     }).join('');
 
+    var serviceModeBtns =
+      '<button type="button" class="ctrl-btn ' + (state.serviceMode === 'ELDERCARE' ? 'active-coral' : '') + '" data-action="setServiceMode" data-value="ELDERCARE">🧓 銀髮急援</button>' +
+      '<button type="button" class="ctrl-btn ' + (state.serviceMode === 'CHILDCARE' ? 'active' : '') + '" data-action="setServiceMode" data-value="CHILDCARE">👶 親子急援</button>';
+
     var passToggle = state.featureFlags.billingMode === 'SAFETY_MONTHLY_PASS'
       ? '<label class="pass-check-mini"><input type="checkbox" data-input="toggleBuyerSafetyPass"' + (state.buyerProfile.hasActiveSafetyPass ? ' checked' : '') + '>已持月票($0)</label>'
       : '';
@@ -106,6 +110,10 @@
     return (
       '<div class="utility-row">' +
         '<div class="brand-pill"><span class="brand-dot"></span>人生後援 MVP 模擬器</div>' +
+        '<div class="ctrl-group">' +
+          '<span class="ctrl-label">服務場景</span>' +
+          serviceModeBtns +
+        '</div>' +
         '<div class="ctrl-group">' +
           '<span class="ctrl-label">城市圈</span>' +
           '<select class="ctrl-select" data-input="setRegion" aria-label="切換城市生活圈">' + regOptions + '</select>' +
@@ -147,7 +155,7 @@
   function renderNeighborhoodMapSvg(region, availableEntries) {
     var pins = availableEntries.map(function (entry) {
       var p = entry.provider;
-      var cls = p.role === 'NANNY' ? 'nanny' : 'playmate';
+      var cls = (p.role === 'NANNY' || p.role === 'ELDER_CAREGIVER') ? 'nanny' : 'playmate';
       var shortName = p.name.split(' ')[0];
       return (
         '<button type="button" class="map-pin" style="left:' + p.coords.x + '%;top:' + p.coords.y + '%;border:none;background:none;padding:0;" ' +
@@ -243,10 +251,93 @@
 
     var bodyHtml = '';
 
+    var isElderMode = state.serviceMode === 'ELDERCARE';
+    var modeSwitcherBar =
+      '<div class="chip-grid" style="margin-bottom:8px;">' +
+        '<button type="button" class="choice-pill ' + (isElderMode ? 'active-coral' : '') + '" style="flex:1;" data-action="setServiceMode" data-value="ELDERCARE">🧓 銀髮急援 (陪伴/照服)</button>' +
+        '<button type="button" class="choice-pill ' + (!isElderMode ? 'active-mint' : '') + '" style="flex:1;" data-action="setServiceMode" data-value="CHILDCARE">👶 親子急援 (保母/陪玩)</button>' +
+      '</div>';
+
     // -----------------------------------------------------------------------
-    // Buyer Stage 1: INTAKE_DRAFT (防災交接卡 + C4 第6條強制鎖)
+    // Buyer Stage 1: INTAKE_DRAFT (防災交接卡 + C4/C8 第6條強制鎖 + C6/C9 銀髮檢查)
     // -----------------------------------------------------------------------
-    if (stage === 'INTAKE_DRAFT') {
+    if (stage === 'INTAKE_DRAFT' && isElderMode) {
+      var elderReasons = ['外籍看護臨時休假請假', '門診回診突發陪診缺口', '家屬臨時加班出差喘息', '出院返家短時生活照應'];
+      var elderReasonChips = elderReasons.map(function (r) {
+        return '<button type="button" class="choice-pill ' + (d.elderEmergencyReason === r ? 'active-coral' : '') + '" data-action="setElderReason" data-value="' + esc(r) + '">' + esc(r.slice(0, 9)) + '</button>';
+      }).join('');
+      var lockDisabledAttrE = d.medicalConsentChecked ? '' : ' disabled';
+      var needCaregiverOnly = d.elderMobilityLevel === 'PHYSICAL_CARE' || !!d.hasMildDementia;
+
+      bodyHtml =
+        modeSwitcherBar +
+        stepperHtml +
+        errorHtml +
+        '<div class="app-card">' +
+          '<div class="card-heading"><span>🧓 長輩行動能力與 C6 雙軌隔離</span><span class="badge-pill ' + (needCaregiverOnly ? 'amber' : 'green') + '">' + (needCaregiverOnly ? '限照服員資格' : '陪伴+照服皆可') + '</span></div>' +
+          '<div class="chip-grid" style="margin-bottom:8px;">' +
+            '<button type="button" class="choice-pill ' + (d.elderMobilityLevel === 'INDEPENDENT' ? 'active-coral' : '') + '" data-action="setElderMobility" data-value="INDEPENDENT">可自行走動（陪聊/散步）</button>' +
+            '<button type="button" class="choice-pill ' + (d.elderMobilityLevel === 'ASSISTED_WALK' ? 'active-coral' : '') + '" data-action="setElderMobility" data-value="ASSISTED_WALK">需輔具/輪椅外出陪診</button>' +
+            '<button type="button" class="choice-pill ' + (d.elderMobilityLevel === 'PHYSICAL_CARE' ? 'active-coral' : '') + '" data-action="setElderMobility" data-value="PHYSICAL_CARE">需移位/進食/擦澡（限照服）</button>' +
+          '</div>' +
+          '<div class="field-row" style="margin-bottom:8px;"><label>長輩稱呼</label><input class="field-input" type="text" data-input="elderNickname" value="' + esc(d.elderNickname) + '"></div>' +
+          '<div class="stepper-inline">' +
+            '<span>有輕度失智 / 走失留意需求 <small class="tiny-muted">(自動屏蔽無照服陪伴員)</small></span>' +
+            '<button type="button" class="toggle-switch ' + (d.hasMildDementia ? 'on' : '') + '" data-action="toggleElderMildDementia" aria-label="輕度失智開關"></button>' +
+          '</div>' +
+          '<div class="stepper-inline">' +
+            '<span>含抽痰／打針／鼻胃管／導尿管 <small class="tiny-muted" style="color:#DC2626;">(C6 刑事紅線)</small></span>' +
+            '<button type="button" class="toggle-switch ' + (d.hasInvasiveMedicalNeed ? 'on' : '') + '" data-action="toggleElderInvasiveMedical" aria-label="侵入性醫療紅線開關"></button>' +
+          '</div>' +
+          (d.hasInvasiveMedicalNeed
+            ? '<div style="margin-top:6px;padding:8px;border-radius:8px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;font-size:11px;font-weight:700;">🚨 依《醫師法》§28 及《護理人員法》§37，侵入性醫療／管路處置屬刑事紅線，系統將直接阻斷發單，請聯繫合法長照機構或居家護理所。</div>'
+            : '<div class="age-status-badge ' + (needCaregiverOnly ? 'under2' : 'over2') + '">' +
+                SVG.shield + ' <span>' + (needCaregiverOnly ? 'C6 已啟動：系統將自動隱藏無身體照護資格之陪診員，僅匹配具「照服員結業/技術士證」人員。' : 'C6 合規：非身體侵入性陪伴，可同時媒合良民證陪伴員與具照服資格人員。') + '</span>' +
+              '</div>') +
+        '</div>' +
+
+        '<div class="app-card">' +
+          '<div class="card-heading"><span>📍 急難事由・C9 119 緊急送醫授權</span><span class="badge-pill ' + (d.elderEmergency119Consent ? 'green' : 'red') + '">' + (d.elderEmergency119Consent ? '119 已授權' : '未授權') + '</span></div>' +
+          '<div class="chip-grid" style="margin-bottom:8px;">' + elderReasonChips + '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;">' +
+            '<div class="field-row" style="margin:0;"><label>緊急聯絡人 (C9必填)</label><input class="field-input" type="text" data-input="emergencyContactName" value="' + esc(d.emergencyContactName) + '"></div>' +
+            '<div class="field-row" style="margin:0;"><label>緊急聯絡電話 (C9必填)</label><input class="field-input" type="text" data-input="emergencyContactPhone" value="' + esc(d.emergencyContactPhone) + '"></div>' +
+          '</div>' +
+          '<div class="field-row" style="margin-bottom:8px;"><label>緊急優先送醫指定醫院</label><input class="field-input" type="text" data-input="preferredHospital" value="' + esc(d.preferredHospital) + '"></div>' +
+          '<div class="field-row" style="margin-bottom:8px;"><label>長輩住所 / 陪診會合地址（接單後解鎖）</label><input class="field-input" type="text" data-input="buyerAddress" value="' + esc(d.exactAddress) + '"></div>' +
+          '<div class="art6-consent-box" style="margin-bottom:0;background:#FFF7ED;border-color:#FDBA74;">' +
+            '<label class="consent-label">' +
+              '<input type="checkbox" data-input="elderEmergency119Consent"' + (d.elderEmergency119Consent ? ' checked' : '') + '>' +
+              '<span><b>C9 119 緊急送醫授權</b>：服務期間若長輩突發跌倒、意識不清或急症，授權人員第一時間直接撥打 119 送醫，不因聯絡未果延誤救護。</span>' +
+            '</label>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="app-card">' +
+          '<div class="card-heading"><span>🩺 C8 特種健康與用藥交接卡</span><span class="badge-pill ' + (d.medicalConsentChecked ? 'green' : 'amber') + '">' + (d.medicalConsentChecked ? '已同意解鎖' : '🔒 未勾鎖死') + '</span></div>' +
+          '<div class="art6-consent-box ' + (d.medicalConsentChecked ? '' : 'locked') + '">' +
+            '<label class="consent-label">' +
+              '<input type="checkbox" id="buyer-art6-consent" data-input="medicalConsentChecked"' + (d.medicalConsentChecked ? ' checked' : '') + '>' +
+              '<span>我依<b>《個資法》第 6 條</b>單獨明確同意提供長輩慢性病史、過敏與用藥提醒給接單人員（結案滿 24 小時不可逆永久遮罩）。</span>' +
+            '</label>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+            '<span class="tiny-muted">' + (d.medicalConsentChecked ? '✅ 特種欄位已解鎖' : '🔒 未勾選第 6 條同意框前，下方欄位強制鎖死') + '</span>' +
+            '<button type="button" class="choice-pill" data-action="fillSampleAllergy"' + lockDisabledAttrE + '>+ 填入銀髮範例</button>' +
+          '</div>' +
+          '<div class="field-row">' +
+            '<label>慢性病史 / 藥物過敏</label>' +
+            '<input class="field-input" type="text" data-input="buyerAllergies" value="' + esc(d.allergies) + '" placeholder="' + (d.medicalConsentChecked ? '例如：高血壓、第二型糖尿病、青黴素過敏' : '🔒 請先勾選上方《個資法》第 6 條同意書') + '"' + lockDisabledAttrE + '>' +
+          '</div>' +
+          '<div class="field-row" style="margin-bottom:0;">' +
+            '<label>用藥提醒與生活照護備註（禁自行配藥）</label>' +
+            '<textarea class="field-textarea" rows="2" data-input="buyerMedicalNotes" placeholder="' + (d.medicalConsentChecked ? '例如：飯後半小時口頭提醒服藥' : '🔒 請先勾選上方《個資法》第 6 條同意書') + '"' + lockDisabledAttrE + '>' + esc(d.medicalNotes) + '</textarea>' +
+          '</div>' +
+        '</div>' +
+
+        '<button type="button" class="btn-primary-coral" data-action="submitIntakeToRadar">🚀 30 秒搜尋合規銀髮空檔人員</button>';
+    }
+    else if (stage === 'INTAKE_DRAFT') {
       var reasons = ['幼兒園突發微燒通知接回', '原保母臨時家庭急事請假', '緊急會議撞期需要後援', '長輩就醫突發陪診缺口'];
       var reasonChips = reasons.map(function (r) {
         return '<button type="button" class="choice-pill ' + (d.emergencyReason === r ? 'active-coral' : '') + '" data-action="setBuyerReason" data-value="' + esc(r) + '">' + esc(r.slice(0, 8)) + '</button>';
@@ -257,6 +348,7 @@
       var curUnder2 = Math.min(d.requestChildCount, Math.max(minUnder2, Number(d.requestUnder2Count || 0)));
 
       bodyHtml =
+        modeSwitcherBar +
         stepperHtml +
         errorHtml +
         '<div class="app-card">' +
@@ -353,25 +445,35 @@
       var minU2Radar = ageMonths < 24 ? 1 : 0;
       var reqU2 = Math.min(d.requestChildCount, Math.max(minU2Radar, Number(d.requestUnder2Count != null ? d.requestUnder2Count : (ageMonths < 24 ? d.requestChildCount : 0))));
       var radarRes = LBD.LegalGuardrails.filterAvailableProviders(state.providers, {
+        serviceMode: state.serviceMode || 'CHILDCARE',
         regionId: state.regionId,
         childAgeMonths: ageMonths,
         requestChildCount: d.requestChildCount,
         requestUnder2Count: reqU2,
         isFullDayOrNight: !!d.isFullDayOrNight,
-        serviceLocationType: state.ui.radarLocationFilter || 'ANY'
+        elderMobilityLevel: d.elderMobilityLevel || 'INDEPENDENT',
+        hasMildDementia: !!d.hasMildDementia,
+        serviceLocationType: isElderMode ? 'BUYER_HOME' : (state.ui.radarLocationFilter || 'ANY')
       }, nowMs);
 
       var suppressed = radarRes.suppressedStats;
       var c2ReasonText = ageMonths < 24
         ? '寶寶 <b>' + esc(ageLabel) + '（&lt;2 歲）</b>'
         : '同行幼兒含 <b>' + reqU2 + ' 位未滿 2 歲</b>';
-      var c2Banner = suppressed.under2PlaymateHidden > 0
-        ? '<div class="app-card warm-card" style="padding:9px 11px;font-size:11px;font-weight:700;color:#9A3412;">' +
+      var c2Banner = '';
+      if (isElderMode && suppressed.companionPhysicalHidden > 0) {
+        c2Banner =
+          '<div class="app-card warm-card" style="padding:9px 11px;font-size:11px;font-weight:700;color:#9A3412;">' +
+            '🛡️ 依 C6 雙軌隔離規範，長輩需身體照顧或失智留意，已自動屏蔽 <b>' + suppressed.companionPhysicalHidden + '</b> 位無照服資格之陪伴員，僅呈現具照服員資格人員。' +
+          '</div>';
+      } else if (!isElderMode && suppressed.under2PlaymateHidden > 0) {
+        c2Banner =
+          '<div class="app-card warm-card" style="padding:9px 11px;font-size:11px;font-weight:700;color:#9A3412;">' +
             '🛡️ 依《兒少法》第 25 條，' + c2ReasonText + '，已自動屏蔽 <b>' + suppressed.under2PlaymateHidden + '</b> 位陪玩夥伴，僅呈現合法登記保母。' +
-          '</div>'
-        : '';
+          '</div>';
+      }
 
-      var c3Banner = (suppressed.capacityFullHidden > 0 || suppressed.locationMismatchHidden > 0)
+      var c3Banner = (!isElderMode && (suppressed.capacityFullHidden > 0 || suppressed.locationMismatchHidden > 0))
         ? '<div class="app-card" style="padding:8px 11px;font-size:11px;background:#FEF2F2;border-color:#FECACA;color:#991B1B;font-weight:700;">' +
             '⚖️ C3 法定名額/地點過濾：已排除 ' + (suppressed.capacityFullHidden + suppressed.locationMismatchHidden) + ' 位不符本次人數／全日上限或地點型態之人員。' +
           '</div>'
@@ -383,17 +485,24 @@
           '<div class="app-card danger-card" style="text-align:center;padding:18px 14px;">' +
             '<div style="font-size:30px;margin-bottom:6px;">📡</div>' +
             '<h4 style="margin:0 0 6px;font-size:15px;color:#991B1B;">目前區域內無符合條件之亮燈人員 (0 人)</h4>' +
-            '<p class="tiny-muted" style="margin:0 0 12px;color:#7F1D1D;">可能是區域空窗或已達法定托育名額上限，別擔心，我們提供官方人工兜底緊急調度！</p>' +
+            '<p class="tiny-muted" style="margin:0 0 12px;color:#7F1D1D;">可能是區域空窗或已達法定條件限制，別擔心，我們提供官方人工兜底緊急調度！</p>' +
             '<button type="button" class="btn-primary-coral" data-action="triggerOpsFallbackFromZeroSupply">🆘 一鍵呼叫營運人工兜底救援</button>' +
           '</div>';
       } else {
         cardsHtml = radarRes.available.map(function (entry) {
           var p = entry.provider;
-          var cls = p.role === 'NANNY' ? 'nanny' : 'playmate';
+          var cls = (p.role === 'NANNY' || p.role === 'ELDER_CAREGIVER') ? 'nanny' : 'playmate';
           var effRate = LBD.computeEffectiveHourlyRate(p);
           var slotText = (p.selectedSlots && p.selectedSlots.length) ? p.selectedSlots[0] : '09-12';
           var displaySlot = slotText === '09-12' ? '09:00-12:00' : (slotText === '13-17' ? '13:00-17:00' : '18:00-21:00');
-          var locTag = entry.effectiveLocationType === 'PROVIDER_HOME' ? '核准在宅' : '專人到府';
+          var roleBadgeLabel = p.role === 'NANNY'
+            ? '登記保母'
+            : (p.role === 'PLAYMATE'
+              ? '幼保陪玩'
+              : (p.role === 'ELDER_CAREGIVER' ? '照服資格' : '銀髮陪伴'));
+          var locTag = p.serviceDomain === 'ELDERCARE'
+            ? '到府/陪診'
+            : (entry.effectiveLocationType === 'PROVIDER_HOME' ? '核准在宅' : '專人到府');
 
           return (
             '<div class="provider-radar-card">' +
@@ -401,7 +510,7 @@
               '<div class="provider-card-main">' +
                 '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
                   '<span class="golden-pill">黃金釋出</span>' +
-                  '<span class="badge-pill ' + (p.role === 'NANNY' ? 'green' : 'amber') + '">' + (p.role === 'NANNY' ? '登記保母' : '幼保陪玩') + ' · ' + locTag + '</span>' +
+                  '<span class="badge-pill ' + (cls === 'nanny' ? 'green' : 'amber') + '">' + roleBadgeLabel + ' · ' + locTag + '</span>' +
                 '</div>' +
                 '<div class="slot-time-text">' + esc(p.name) + ' · ' + esc(displaySlot) + ' ' + SVG.speaker + '</div>' +
                 '<div class="provider-meta-sub">' + esc(p.ratingBadge) + ' · <b>$' + effRate + '/hr</b>' + (p.surgeEnabled ? ' (含+' + p.surgeBonusPercent + '%)' : '') + ' · 距 ' + p.distanceKm + 'km</div>' +
@@ -415,18 +524,28 @@
         '</div>';
       }
 
+      var radarSummary = isElderMode
+        ? esc((LBD.ELDER_MOBILITY_LABELS && LBD.ELDER_MOBILITY_LABELS[d.elderMobilityLevel]) || '銀髮陪伴') + (d.hasMildDementia ? ' · 輕度失智' : '')
+        : esc(ageLabel) + ' · ' + d.requestChildCount + '位' + (reqU2 > 0 ? ' (含' + reqU2 + '位&lt;2歲)' : '') + (d.isFullDayOrNight ? '·全日托' : '');
+
+      var radarLocBar = isElderMode
+        ? '<div class="chip-grid" style="margin-bottom:9px;">' +
+            '<span class="badge-pill green" style="padding:6px 10px;">📍 私人自費到府／門診陪診（合規 ' + radarRes.available.length + ' 人）</span>' +
+          '</div>'
+        : '<div class="chip-grid" style="margin-bottom:9px;">' +
+            '<button type="button" class="choice-pill ' + (state.ui.radarLocationFilter === 'ANY' ? 'active-mint' : '') + '" data-action="setRadarLocationFilter" data-value="ANY">全部合規 (' + radarRes.available.length + ')</button>' +
+            '<button type="button" class="choice-pill ' + (state.ui.radarLocationFilter === 'PROVIDER_HOME' ? 'active-mint' : '') + '" data-action="setRadarLocationFilter" data-value="PROVIDER_HOME">去保母家</button>' +
+            '<button type="button" class="choice-pill ' + (state.ui.radarLocationFilter === 'BUYER_HOME' ? 'active-mint' : '') + '" data-action="setRadarLocationFilter" data-value="BUYER_HOME">專人到府</button>' +
+          '</div>';
+
       bodyHtml =
         stepperHtml +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-          '<button type="button" class="choice-pill" data-action="backToIntake">← 修改寶寶資料</button>' +
-          '<span class="tiny-muted">' + esc(ageLabel) + ' · ' + d.requestChildCount + '位' + (reqU2 > 0 ? ' (含' + reqU2 + '位&lt;2歲)' : '') + (d.isFullDayOrNight ? '·全日托' : '') + '</span>' +
+          '<button type="button" class="choice-pill" data-action="backToIntake">' + (isElderMode ? '← 修改長輩資料' : '← 修改寶寶資料') + '</button>' +
+          '<span class="tiny-muted">' + radarSummary + '</span>' +
         '</div>' +
         renderNeighborhoodMapSvg(reg, radarRes.available) +
-        '<div class="chip-grid" style="margin-bottom:9px;">' +
-          '<button type="button" class="choice-pill ' + (state.ui.radarLocationFilter === 'ANY' ? 'active-mint' : '') + '" data-action="setRadarLocationFilter" data-value="ANY">全部合規 (' + radarRes.available.length + ')</button>' +
-          '<button type="button" class="choice-pill ' + (state.ui.radarLocationFilter === 'PROVIDER_HOME' ? 'active-mint' : '') + '" data-action="setRadarLocationFilter" data-value="PROVIDER_HOME">去保母家</button>' +
-          '<button type="button" class="choice-pill ' + (state.ui.radarLocationFilter === 'BUYER_HOME' ? 'active-mint' : '') + '" data-action="setRadarLocationFilter" data-value="BUYER_HOME">專人到府</button>' +
-        '</div>' +
+        radarLocBar +
         c2Banner + c3Banner + cardsHtml;
     }
 
@@ -440,10 +559,11 @@
       } else {
         var isPlaying = state.ui.audioPlayingProviderId === selP.id;
         var effRate = LBD.computeEffectiveHourlyRate(selP);
-        var cls = selP.role === 'NANNY' ? 'nanny' : 'playmate';
+        var cls = (selP.role === 'NANNY' || selP.role === 'ELDER_CAREGIVER') ? 'nanny' : 'playmate';
+        var isElderProv = selP.serviceDomain === 'ELDERCARE';
         var canInHome = selP.role === 'NANNY' && (selP.approvedServiceType === 'IN_HOME' || selP.approvedServiceType === 'BOTH');
-        var canAtHome = selP.role === 'PLAYMATE' || selP.approvedServiceType === 'AT_BUYER_HOME' || selP.approvedServiceType === 'BOTH';
-        var selectedLoc = state.ui.checkoutLocationType;
+        var canAtHome = isElderProv || selP.role === 'PLAYMATE' || selP.approvedServiceType === 'AT_BUYER_HOME' || selP.approvedServiceType === 'BOTH';
+        var selectedLoc = isElderProv ? 'BUYER_HOME' : state.ui.checkoutLocationType;
         var lockedAddr = selectedLoc === 'PROVIDER_HOME' ? selP.approvedAddress : d.exactAddress;
 
         var barsHtml = '';
@@ -452,8 +572,30 @@
           barsHtml += '<span class="waveform-bar" style="--bar-h:' + barHeights[b] + '%;--bar-delay:' + ((b % 6) * 0.09) + 's;"></span>';
         }
 
-        var playmateLockCard = selP.role === 'PLAYMATE'
-          ? '<div class="app-card warm-card">' +
+        var roleSubtitle = selP.role === 'NANNY'
+          ? esc(selP.nannyRegistryNo)
+          : (selP.role === 'ELDER_CAREGIVER'
+            ? esc(selP.caregiverCertNo) + ' · 良民證已驗證'
+            : (selP.role === 'ELDER_COMPANION' ? '良民證＋台語陪診實名已驗證' : '大專幼保學歷實名＋良民證已驗證'));
+
+        var safetyLockCard = '';
+        if (isElderProv) {
+          safetyLockCard =
+            '<div class="app-card danger-card">' +
+              '<div class="card-heading" style="color:#991B1B;"><span>🛡️ C6/C7 銀髮安全與長照隔離雙鎖（必勾）</span><span class="badge-pill red">《長照法》合規</span></div>' +
+              '<div style="font-size:11px;font-weight:800;color:#991B1B;margin-bottom:8px;">⚠️ 刑事紅線：本平台嚴禁抽痰、打針／胰島素、換鼻胃管／導尿管等醫療護理行為。</div>' +
+              '<label class="consent-label" style="margin-bottom:8px;">' +
+                '<input type="checkbox" data-input="elderNonInstitutionalConfirmed"' + (state.ui.elderNonInstitutionalConfirmed ? ' checked' : '') + '>' +
+                '<span>我確認本次為家屬與個人間之<b>私人自費臨時陪伴／生活協助</b>，非長照機構派案，亦不申請政府長照 2.0 補助核銷（C7）。</span>' +
+              '</label>' +
+              '<label class="consent-label">' +
+                '<input type="checkbox" data-input="elderNoMedicalConfirmed"' + (state.ui.elderNoMedicalConfirmed ? ' checked' : '') + '>' +
+                '<span>我明確同意服務期間<b>嚴禁抽痰、打針、換管路或醫療行為</b>（C6 刑事紅線）。</span>' +
+              '</label>' +
+            '</div>';
+        } else if (selP.role === 'PLAYMATE') {
+          safetyLockCard =
+            '<div class="app-card warm-card">' +
               '<div class="card-heading"><span>🛡️ C2 陪玩安全硬鎖（兩項必勾）</span><span class="badge-pill amber">《兒少法》合規</span></div>' +
               '<label class="consent-label" style="margin-bottom:8px;">' +
                 '<input type="checkbox" data-input="playmateParentPresentConfirmed"' + (state.ui.playmateParentPresentConfirmed ? ' checked' : '') + '>' +
@@ -463,10 +605,26 @@
                 '<input type="checkbox" data-input="playmateNoMedicalBathConfirmed"' + (state.ui.playmateNoMedicalBathConfirmed ? ' checked' : '') + '>' +
                 '<span>我明確同意陪玩期間<b>嚴禁餵藥、禁洗澡、禁任何生理醫療照護行為</b>。</span>' +
               '</label>' +
-            '</div>'
-          : '';
+            '</div>';
+        }
 
-        var playmateReady = selP.role !== 'PLAYMATE' || (state.ui.playmateParentPresentConfirmed && state.ui.playmateNoMedicalBathConfirmed);
+        var checkoutReady = isElderProv
+          ? (state.ui.elderNonInstitutionalConfirmed && state.ui.elderNoMedicalConfirmed)
+          : (selP.role !== 'PLAYMATE' || (state.ui.playmateParentPresentConfirmed && state.ui.playmateNoMedicalBathConfirmed));
+
+        var locBlockHtml = isElderProv
+          ? '<div style="font-size:12px;font-weight:800;margin-bottom:6px;">📍 預約服務地點（C6 限到府 / 門診會合）</div>' +
+            '<div style="background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:10px;padding:8px 10px;font-size:11px;color:#334155;">' +
+              SVG.lock + ' <b>私人住所／陪診會合地址（接單後解鎖）：</b><br>' + esc(lockedAddr) +
+            '</div>'
+          : '<div style="font-size:12px;font-weight:800;margin-bottom:6px;">📍 預約服務地點（C3 法定場所鎖定）</div>' +
+            '<div class="chip-grid" style="margin-bottom:8px;">' +
+              '<button type="button" class="choice-pill ' + (selectedLoc === 'PROVIDER_HOME' ? 'active-mint' : '') + '" data-action="setCheckoutLocation" data-value="PROVIDER_HOME"' + (canInHome ? '' : ' disabled') + '>去保母核准在宅</button>' +
+              '<button type="button" class="choice-pill ' + (selectedLoc === 'BUYER_HOME' ? 'active-mint' : '') + '" data-action="setCheckoutLocation" data-value="BUYER_HOME"' + (canAtHome ? '' : ' disabled') + '>專人到我家服務</button>' +
+            '</div>' +
+            '<div style="background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:10px;padding:8px 10px;font-size:11px;color:#334155;">' +
+              SVG.lock + ' <b>' + (selectedLoc === 'PROVIDER_HOME' ? '社會局核准登記地址（唯讀鎖死）' : '買家到府服務地址') + '：</b><br>' + esc(lockedAddr) +
+            '</div>';
 
         bodyHtml =
           stepperHtml +
@@ -477,7 +635,7 @@
               '<div class="avatar-circle ' + cls + '" style="width:56px;height:56px;font-size:21px;">' + esc(selP.avatarTag) + '<span class="avatar-verified-dot">✓</span></div>' +
               '<div style="flex:1;">' +
                 '<div style="font-size:16px;font-weight:900;">' + esc(selP.name) + '</div>' +
-                '<div class="tiny-muted" style="margin:2px 0 5px;">' + (selP.role === 'NANNY' ? esc(selP.nannyRegistryNo) : '大專幼保學歷實名＋良民證已驗證') + '</div>' +
+                '<div class="tiny-muted" style="margin:2px 0 5px;">' + roleSubtitle + '</div>' +
                 '<span class="badge-pill red" style="background:#FFF1F2;color:#E11D48;">' + SVG.heart + ' ' + selP.repurchaseCount + ' 家庭回購 · $' + effRate + '/hr</span>' +
               '</div>' +
             '</div>' +
@@ -488,24 +646,16 @@
               '<span data-timer="audio-elapsed" style="font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;">' + (isPlaying ? formatMMSS(state.ui.audioElapsedSec) + '/' : '') + selP.voiceIntroDurationSec + 's</span>' +
             '</div>' +
             '<div class="voice-transcript-bubble">' + esc(selP.voiceTranscript) + '</div>' +
-
-            '<div style="font-size:12px;font-weight:800;margin-bottom:6px;">📍 預約服務地點（C3 法定場所鎖定）</div>' +
-            '<div class="chip-grid" style="margin-bottom:8px;">' +
-              '<button type="button" class="choice-pill ' + (selectedLoc === 'PROVIDER_HOME' ? 'active-mint' : '') + '" data-action="setCheckoutLocation" data-value="PROVIDER_HOME"' + (canInHome ? '' : ' disabled') + '>去保母核准在宅</button>' +
-              '<button type="button" class="choice-pill ' + (selectedLoc === 'BUYER_HOME' ? 'active-mint' : '') + '" data-action="setCheckoutLocation" data-value="BUYER_HOME"' + (canAtHome ? '' : ' disabled') + '>專人到我家服務</button>' +
-            '</div>' +
-            '<div style="background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:10px;padding:8px 10px;font-size:11px;color:#334155;">' +
-              SVG.lock + ' <b>' + (selectedLoc === 'PROVIDER_HOME' ? '社會局核准登記地址（唯讀鎖死）' : '買家到府服務地址') + '：</b><br>' + esc(lockedAddr) +
-            '</div>' +
+            locBlockHtml +
           '</div>' +
 
-          playmateLockCard +
+          safetyLockCard +
 
           '<button type="button" class="fake-door-cta" data-action="openFakeDoorModal">' +
             '<div class="fake-door-icon">' + SVG.building + '</div>' +
             '<div style="flex:1;">' +
               '<div style="font-size:13px;font-weight:900;">🔥 加購 4 折離峰安全包廂</div>' +
-              '<div style="font-size:11px;opacity:0.92;">鄰近商旅 / 親子安全獨立空間 · 點擊填 1 題期望價位</div>' +
+              '<div style="font-size:11px;opacity:0.92;">鄰近商旅 / 家庭喘息安全獨立空間 · 點擊填 1 題期望價位</div>' +
             '</div>' +
             '<span style="font-weight:900;font-size:14px;">→</span>' +
           '</button>' +
@@ -521,8 +671,8 @@
             '</div>' +
           '</div>' +
 
-          '<button type="button" class="btn-primary-coral" data-action="confirmAndLockOrder"' + (playmateReady ? '' : ' disabled') + '>' +
-            (playmateReady ? '⚡ 一鍵秒抓・送出 5 分鐘鎖單' : '🔒 請先勾選上方陪玩安全雙確認框') +
+          '<button type="button" class="btn-primary-coral" data-action="confirmAndLockOrder"' + (checkoutReady ? '' : ' disabled') + '>' +
+            (checkoutReady ? '⚡ 一鍵秒抓・送出 5 分鐘鎖單' : (isElderProv ? '🔒 請先勾選上方 C6/C7 銀髮安全雙確認框' : '🔒 請先勾選上方陪玩安全雙確認框')) +
           '</button>';
       }
     }
@@ -597,13 +747,18 @@
 
         '<div class="care-handover-card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-            '<span style="font-size:14px;font-weight:900;color:#78350F;display:flex;align-items:center;gap:6px;">' + SVG.baby + ' 防災交接卡</span>' +
+            '<span style="font-size:14px;font-weight:900;color:#78350F;display:flex;align-items:center;gap:6px;">' + SVG.baby + (activeOrder.serviceDomain === 'ELDERCARE' ? ' 銀髮安全交接卡' : ' 防災交接卡') + '</span>' +
             '<span class="badge-pill green">' + SVG.shield + ' 24h後自動遮罩</span>' +
           '</div>' +
           '<div style="font-size:12px;color:#78350F;line-height:1.6;">' +
-            '<div><b>寶寶：</b>' + esc(card.childNickname) + '（' + esc(LBD.formatAgeLabel(activeOrder.childAgeMonths)) + '）</div>' +
-            '<div><b>過敏史：</b>' + esc(card.allergies || '無填寫') + '</div>' +
-            '<div><b>醫療備註：</b>' + esc(card.medicalNotes || '無填寫') + '</div>' +
+            (activeOrder.serviceDomain === 'ELDERCARE'
+              ? '<div><b>長輩：</b>' + esc(card.elderNickname || '長輩') + '</div>' +
+                '<div><b>慢性病/過敏：</b>' + esc(card.allergies || '無填寫') + '</div>' +
+                '<div><b>用藥提醒：</b>' + esc(card.medicalNotes || '無填寫') + '</div>' +
+                '<div><b>C9 緊急聯絡：</b>' + esc((card.emergencyContactName || '') + ' ' + (card.emergencyContactPhone || '')) + (card.preferredHospital ? ' · ' + esc(card.preferredHospital) : '') + '</div>'
+              : '<div><b>寶寶：</b>' + esc(card.childNickname) + '（' + esc(LBD.formatAgeLabel(activeOrder.childAgeMonths)) + '）</div>' +
+                '<div><b>過敏史：</b>' + esc(card.allergies || '無填寫') + '</div>' +
+                '<div><b>醫療備註：</b>' + esc(card.medicalNotes || '無填寫') + '</div>') +
           '</div>' +
           '<div style="margin-top:8px;display:flex;justify-content:flex-end;">' +
             '<span style="width:32px;height:32px;border-radius:50%;background:#10B981;color:#fff;display:inline-flex;align-items:center;justify-content:center;">' + SVG.send + '</span>' +
@@ -671,7 +826,7 @@
     }
 
     return (
-      '<div class="phone-role-caption buyer-cap">👩‍👧‍👦 買家端 iPhone（雙薪爸媽 LIFF）</div>' +
+      '<div class="phone-role-caption buyer-cap">' + (isElderMode ? '🧓 家屬端 iPhone（銀髮急援 LIFF）' : '👩‍👧‍👦 買家端 iPhone（雙薪爸媽 LIFF）') + '</div>' +
       '<div class="iphone-frame">' +
         '<div class="iphone-screen buyer-theme">' +
           '<div class="iphone-statusbar">' +
@@ -681,7 +836,7 @@
           '</div>' +
           '<div class="liff-header">' +
             '<div class="liff-title-block">' +
-              '<div class="liff-title">人生後援 · 極速抓空檔</div>' +
+              '<div class="liff-title">' + (isElderMode ? '人生後援 · 銀髮急援' : '人生後援 · 極速抓空檔') + '</div>' +
               '<div class="liff-subtitle">' + esc(billingEval.badgeText) + '</div>' +
             '</div>' +
             '<div class="location-pill">' + SVG.pin + ' ' + esc(reg.shortBadge) + '</div>' +
@@ -700,7 +855,10 @@
 
   function renderSupplierPhone(state, LBD) {
     var nowMs = LBD.getNowMs();
-    var regionProviders = state.providers.filter(function (p) { return p.regionId === state.regionId; });
+    var isElderMode = state.serviceMode === 'ELDERCARE';
+    var regionProviders = state.providers.filter(function (p) {
+      return p.regionId === state.regionId && (p.serviceDomain || 'CHILDCARE') === (state.serviceMode || 'CHILDCARE');
+    });
     var activeP = regionProviders.find(function (p) { return p.id === state.ui.selectedProviderId; }) || regionProviders[0];
     if (!activeP) return '';
 
@@ -724,7 +882,10 @@
       else if (p.status === 'PRECHECK_BLOCKED') dotCls = 'blocked';
       else if (p.status === 'MATCHED_ACTIVE') dotCls = 'matched';
       var isSel = p.id === activeP.id;
-      var shortLabel = p.name.split('（')[0].split(' ')[0] + (p.id.indexOf('expired') >= 0 ? '(過期)' : (p.role === 'PLAYMATE' ? '(陪玩)' : '(保母)'));
+      var roleTag = p.role === 'PLAYMATE'
+        ? '(陪玩)'
+        : (p.role === 'NANNY' ? '(保母)' : (p.role === 'ELDER_CAREGIVER' ? '(照服)' : '(陪診)'));
+      var shortLabel = p.name.split('（')[0].split(' ')[0] + (p.id.indexOf('expired') >= 0 ? '(過期)' : roleTag);
 
       return (
         '<button type="button" class="prov-switch-pill ' + (isSel ? 'active' : '') + '" data-action="selectActiveProvider" data-value="' + esc(p.id) + '">' +
@@ -764,15 +925,15 @@
             return (
               '<div class="app-card">' +
                 '<div class="card-heading">' +
-                  '<span>' + esc(ord.providerNameSnapshot) + ' · ' + esc(snap.childNickname || '幼兒') + '</span>' +
+                  '<span>' + esc(ord.providerNameSnapshot) + ' · ' + esc(snap.elderNickname || snap.childNickname || (ord.serviceDomain === 'ELDERCARE' ? '長輩' : '幼兒')) + '</span>' +
                   (masked
                     ? '<span class="badge-pill purple">已依個資法遮罩</span>'
                     : '<span class="badge-pill amber" data-timer="order-mask-24h" data-completed-at="' + ord.completedAt + '">24h 倒數 ' + formatHHMMSS(remainMs) + '</span>') +
                 '</div>' +
                 '<div style="font-size:11px;line-height:1.6;">' +
                   '<div><b>門牌地址：</b>' + (masked ? '<span class="masked-chip">' + esc(ord.serviceAddressSnapshot) + '</span>' : esc(ord.serviceAddressSnapshot)) + '</div>' +
-                  '<div><b>過敏史：</b>' + (masked ? '<span class="masked-chip">' + esc(snap.allergies) + '</span>' : esc(snap.allergies || '無')) + '</div>' +
-                  '<div><b>醫療備註：</b>' + (masked ? '<span class="masked-chip">' + esc(snap.medicalNotes) + '</span>' : esc(snap.medicalNotes || '無')) + '</div>' +
+                  '<div><b>慢性病/過敏：</b>' + (masked ? '<span class="masked-chip">' + esc(snap.allergies) + '</span>' : esc(snap.allergies || '無')) + '</div>' +
+                  '<div><b>醫療/用藥備註：</b>' + (masked ? '<span class="masked-chip">' + esc(snap.medicalNotes) + '</span>' : esc(snap.medicalNotes || '無')) + '</div>' +
                 '</div>' +
               '</div>'
             );
@@ -802,8 +963,25 @@
         );
         var maxCap = activeP.currentHasFullDayOrNight ? 2 : 4;
 
-        var nannyGuardPanel = activeP.role === 'NANNY'
-          ? '<div class="app-card">' +
+        var nannyGuardPanel = '';
+        if (activeP.role === 'ELDER_CAREGIVER') {
+          nannyGuardPanel =
+            '<div class="app-card mint-card" style="font-size:11px;line-height:1.55;color:#065F46;">' +
+              '<div style="font-weight:900;margin-bottom:4px;">🛡️ C6/C7 照服資格即時核驗通過</div>' +
+              '<div>• 證照字號：<b>' + esc(activeP.caregiverCertNo || '已驗證') + '</b> + 良民證</div>' +
+              '<div>• 服務性質：私人自費臨時生活協助（非長照機構派案 / C7）</div>' +
+              '<div style="color:#B91C1C;font-weight:800;margin-top:3px;">⚠️ 嚴禁抽痰、打針、換鼻胃管／導尿管等侵入性醫療行為（C6）</div>' +
+            '</div>';
+        } else if (activeP.role === 'ELDER_COMPANION') {
+          nannyGuardPanel =
+            '<div class="app-card warm-card" style="font-size:11px;line-height:1.55;color:#92400E;">' +
+              '<div style="font-weight:900;margin-bottom:4px;">🛡️ C6 銀髮陪伴／陪診員合規範圍</div>' +
+              '<div>• 僅承接陪聊、門診陪診、散步與短時看顧（具基本自理長輩）</div>' +
+              '<div style="color:#B91C1C;font-weight:800;margin-top:3px;">⚠️ 無照服資格者嚴禁移位、洗澡、翻身或接觸失智高風險個案</div>' +
+            '</div>';
+        } else if (activeP.role === 'NANNY') {
+          nannyGuardPanel =
+            '<div class="app-card">' +
               '<div class="card-heading">' +
                 '<span style="display:flex;align-items:center;gap:6px;">' + SVG.shield + ' C3 托育法定名額即時防呆</span>' +
                 '<span class="badge-pill ' + (capPreview.allowed ? 'green' : 'red') + '">&lt;= ' + maxCap + ' 人</span>' +
@@ -829,10 +1007,13 @@
                 '<button type="button" class="toggle-switch ' + (activeP.currentHasFullDayOrNight ? 'on' : '') + '" data-action="toggleProvFullDay"></button>' +
               '</div>' +
               (!capPreview.allowed ? '<div style="margin-top:6px;padding:7px;border-radius:8px;background:#FEF2F2;color:#991B1B;font-size:11px;font-weight:700;">⚠️ ' + esc(capPreview.blockers[0].message) + '</div>' : '') +
-            '</div>'
-          : '<div class="app-card mint-card" style="font-size:11px;font-weight:700;color:#065F46;">' +
+            '</div>';
+        } else {
+          nannyGuardPanel =
+            '<div class="app-card mint-card" style="font-size:11px;font-weight:700;color:#065F46;">' +
               '🛡️ 陪玩夥伴合規規則：已驗證幼保學歷與良民證；僅承接 ≥ 2 歲且家長全程同在場之到府服務。' +
             '</div>';
+        }
 
         bodyHtml =
           pendingBanner +
@@ -971,10 +1152,11 @@
             '</div>' +
             (dto
               ? '<div style="background:rgba(255,255,255,0.85);border-radius:12px;padding:10px;font-size:12px;line-height:1.6;margin-bottom:12px;">' +
-                  '<div><b>寶寶條件：</b>' + esc(dto.childLabel) + '</div>' +
+                  '<div><b>' + (dto.serviceDomain === 'ELDERCARE' ? '服務對象：' : '寶寶條件：') + '</b>' + esc(dto.childLabel) + '</div>' +
                   '<div><b>急難事由：</b>' + esc(dto.emergencyReason) + '</div>' +
                   '<div><b>預估區域：</b>' + esc(dto.locationDisplay) + '</div>' +
-                  '<div><b>過敏/醫療：</b><span style="color:#B45309;font-weight:700;">' + esc(dto.allergiesDisplay) + '</span></div>' +
+                  '<div><b>健康/醫療：</b><span style="color:#B45309;font-weight:700;">' + esc(dto.allergiesDisplay) + '</span></div>' +
+                  (dto.serviceDomain === 'ELDERCARE' ? '<div><b>119授權：</b><span style="color:#B45309;font-weight:700;">' + esc(dto.emergencyContactDisplay) + '</span></div>' : '') +
                   '<div style="margin-top:5px;padding-top:5px;border-top:1px dashed #FCD34D;font-weight:800;color:#065F46;">💵 時薪 $' + lockedOrd.hourlyRateSnapshot + '/hr（3-A 結案現場直付・0 抽成）</div>' +
                 '</div>'
               : '') +
@@ -993,10 +1175,11 @@
             '<div class="card-heading"><span>✅ 已接單任務進行中</span><span class="badge-pill blue">' + (isCheckedIn ? '已安全到場' : '前往報到中') + '</span></div>' +
             (fullDto
               ? '<div style="font-size:12px;line-height:1.65;color:#064E3B;">' +
-                  '<div><b>幼兒資訊：</b>' + esc(fullDto.childLabel) + '</div>' +
+                  '<div><b>' + (fullDto.serviceDomain === 'ELDERCARE' ? '服務對象：' : '幼兒資訊：') + '</b>' + esc(fullDto.childLabel) + '</div>' +
                   '<div><b>解鎖地址：</b>' + esc(fullDto.locationDisplay) + '</div>' +
-                  '<div><b>過敏史：</b>' + esc(fullDto.allergiesDisplay) + '</div>' +
+                  '<div><b>' + (fullDto.serviceDomain === 'ELDERCARE' ? '慢性病/過敏：' : '過敏史：') + '</b>' + esc(fullDto.allergiesDisplay) + '</div>' +
                   '<div><b>醫療備註：</b>' + esc(fullDto.medicalNotesDisplay) + '</div>' +
+                  (fullDto.serviceDomain === 'ELDERCARE' && fullDto.emergencyContactDisplay ? '<div><b>C9 緊急聯絡：</b>' + esc(fullDto.emergencyContactDisplay) + '</div>' : '') +
                 '</div>'
               : '') +
             '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #6EE7B7;font-size:11px;font-weight:800;color:#065F46;">' +
@@ -1010,7 +1193,7 @@
     }
 
     return (
-      '<div class="phone-role-caption supplier-cap">👩‍🏫 供給端 iPhone（保母 / 陪玩 LINE Bot）</div>' +
+      '<div class="phone-role-caption supplier-cap">' + (isElderMode ? '🩺 供給端 iPhone（照服 / 陪診 LINE Bot）' : '👩‍🏫 供給端 iPhone（保母 / 陪玩 LINE Bot）') + '</div>' +
       '<div class="iphone-frame">' +
         '<div class="iphone-screen supplier-theme">' +
           '<div class="iphone-statusbar">' +
@@ -1080,9 +1263,9 @@
                 '<span class="badge-pill red">🚨 緊急兜底案件 · ' + esc(ord.id) + '</span>' +
                 '<span class="tiny-muted">' + esc(ord.regionDistrictLabel) + '</span>' +
               '</div>' +
-              '<div style="font-size:13px;font-weight:800;color:#7F1D1D;margin-bottom:4px;">' + esc(ord.buyerName) + ' · ' + esc(LBD.formatAgeLabel(ord.childAgeMonths)) + '</div>' +
+              '<div style="font-size:13px;font-weight:800;color:#7F1D1D;margin-bottom:4px;">' + esc(ord.buyerName) + ' · ' + esc(ord.serviceDomain === 'ELDERCARE' ? ((LBD.ELDER_MOBILITY_LABELS && LBD.ELDER_MOBILITY_LABELS[ord.elderMobilityLevel]) || '銀髮急援') : LBD.formatAgeLabel(ord.childAgeMonths)) + '</div>' +
               '<div style="font-size:12px;color:#991B1B;margin-bottom:10px;">觸發原因：' + esc(ord.opsInterventionReason) + '</div>' +
-              '<button type="button" class="btn-primary-coral" data-action="interveneAssignBackup" data-value="' + esc(ord.id) + '">🚨 立即指派官方特約備援保母（雙機即時鎖單）</button>' +
+              '<button type="button" class="btn-primary-coral" data-action="interveneAssignBackup" data-value="' + esc(ord.id) + '">🚨 立即指派官方特約備援人員（雙機即時鎖單）</button>' +
             '</div>'
           );
         }).join('');
@@ -1151,7 +1334,7 @@
         '<div class="kpi-card"><div class="kpi-label">區域已完成單數（目標 50 單）</div><div class="kpi-value">' + report.completedCount + ' / 50</div><div class="kpi-sub">' + esc(report.regionName) + '</div></div>' +
         '<div class="kpi-card"><div class="kpi-label">累計挽回企業出勤工時</div><div class="kpi-value" style="color:#059669;">' + report.totalSavedHours + ' hrs</div><div class="kpi-sub">平均每單挽回 ' + report.avgSavedHours + ' 小時 · 約保留 NT$ ' + report.estimatedProductivityNTD.toLocaleString() + '</div></div>' +
         '<div class="kpi-card"><div class="kpi-label">Q6 空間偽門去重點擊率 (UV CTR)</div><div class="kpi-value" style="color:#D97706;">' + fd.ctrPercentText + '</div><div class="kpi-sub">點擊 ' + fd.uniqueClicks + ' UV / 瀏覽 ' + fd.uniqueViews + ' UV（門檻 &gt;15% ' + (fd.isPhase2Ready ? '🟢 已達標' : '🟡 觀測中') + '）</div></div>' +
-        '<div class="kpi-card"><div class="kpi-label">C1–C5 法務與 3-A 合規狀態</div><div class="kpi-value" style="color:' + (compliance.allowed ? '#10B981' : '#EF4444') + ';">' + (compliance.allowed ? '100% 合規' : '異常警示') + '</div><div class="kpi-sub">已攔截違規 ' + report.blockedCount + ' 次 · 24h遮罩 ' + report.maskExecutedCount + ' 次 · 0 平台代收</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">C1–C9 法務與 3-A 合規狀態</div><div class="kpi-value" style="color:' + (compliance.allowed ? '#10B981' : '#EF4444') + ';">' + (compliance.allowed ? '100% 合規' : '異常警示') + '</div><div class="kpi-sub">已攔截違規 ' + report.blockedCount + ' 次 · 24h遮罩 ' + report.maskExecutedCount + ' 次 · 0 平台代收</div></div>' +
       '</div>' +
 
       '<div class="cockpit-panel">' +

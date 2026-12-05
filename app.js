@@ -281,7 +281,10 @@
   // =========================================================================
 
   function getSelectedProviderId(state) {
-    var regProviders = state.providers.filter(function (p) { return p.regionId === state.regionId; });
+    var mode = state.serviceMode || 'CHILDCARE';
+    var regProviders = state.providers.filter(function (p) {
+      return p.regionId === state.regionId && (p.serviceDomain || 'CHILDCARE') === mode;
+    });
     var found = regProviders.find(function (p) { return p.id === state.ui.selectedProviderId; });
     return found ? found.id : (regProviders[0] ? regProviders[0].id : null);
   }
@@ -297,6 +300,10 @@
     switch (action) {
       case 'setBillingMode':
         LBD.actions.setBillingMode(val);
+        break;
+      case 'setServiceMode':
+        interviewMenuOpen = false;
+        LBD.actions.setServiceMode(val);
         break;
       case 'setViewMode':
         interviewMenuOpen = false;
@@ -332,6 +339,18 @@
       // Buyer actions
       case 'setBuyerPresetChild':
         LBD.actions.setBuyerPresetChild(Number(val));
+        break;
+      case 'setElderMobility':
+        LBD.actions.updateIntakeDraft({ elderMobilityLevel: val });
+        break;
+      case 'toggleElderMildDementia':
+        LBD.actions.updateIntakeDraft({ hasMildDementia: !state.buyerDraft.hasMildDementia });
+        break;
+      case 'toggleElderInvasiveMedical':
+        LBD.actions.updateIntakeDraft({ hasInvasiveMedicalNeed: !state.buyerDraft.hasInvasiveMedicalNeed });
+        break;
+      case 'setElderReason':
+        LBD.actions.updateIntakeDraft({ elderEmergencyReason: val });
         break;
       case 'setBuyerReason':
         LBD.actions.updateIntakeDraft({ emergencyReason: val });
@@ -581,6 +600,27 @@
         break;
       case 'playmateNoMedicalBathConfirmed':
         LBD.actions.updateCheckoutOptions({ playmateNoMedicalBathConfirmed: el.checked });
+        break;
+      case 'elderNickname':
+        if (!isImeComposing) LBD.actions.updateIntakeDraft({ elderNickname: el.value });
+        break;
+      case 'emergencyContactName':
+        if (!isImeComposing) LBD.actions.updateIntakeDraft({ emergencyContactName: el.value });
+        break;
+      case 'emergencyContactPhone':
+        if (!isImeComposing) LBD.actions.updateIntakeDraft({ emergencyContactPhone: el.value });
+        break;
+      case 'preferredHospital':
+        if (!isImeComposing) LBD.actions.updateIntakeDraft({ preferredHospital: el.value });
+        break;
+      case 'elderEmergency119Consent':
+        LBD.actions.updateIntakeDraft({ elderEmergency119Consent: el.checked });
+        break;
+      case 'elderNonInstitutionalConfirmed':
+        LBD.actions.updateCheckoutOptions({ elderNonInstitutionalConfirmed: el.checked });
+        break;
+      case 'elderNoMedicalConfirmed':
+        LBD.actions.updateCheckoutOptions({ elderNoMedicalConfirmed: el.checked });
         break;
       case 'toggleMorningWindow':
         LBD.actions.toggleMorningWindowSimulated(el.checked);
