@@ -44,53 +44,6 @@
     button, input, select { font-family: inherit; }
     a { color: inherit; text-decoration: none; }
 
-    /* Top Brand Naming Switcher Bar */
-    .brand-switcher-bar {
-      background: #1C1917;
-      color: #F5F5F4;
-      padding: 10px 20px;
-      font-size: 13px;
-      border-bottom: 1px solid #292524;
-    }
-    .brand-switcher-inner {
-      max-width: 1160px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .brand-switcher-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      color: #E7E5E4;
-    }
-    .brand-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .brand-pill {
-      border: 1px solid #44403C;
-      background: #292524;
-      color: #D6D3D1;
-      padding: 5px 12px;
-      border-radius: var(--radius-pill);
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-    .brand-pill:hover { border-color: #A8A29E; color: #FFFFFF; }
-    .brand-pill.active {
-      background: var(--terracotta);
-      border-color: var(--terracotta);
-      color: #FFFFFF;
-    }
-
     /* Sticky Header */
     .site-nav {
       position: sticky;
@@ -699,17 +652,6 @@
   </style>
 </head>
 <body>
-  <!-- Top Brand Naming Switcher -->
-  <div class="brand-switcher-bar">
-    <div class="brand-switcher-inner">
-      <div class="brand-switcher-label">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8L12 3z"/></svg>
-        <span>品牌命名即時預覽切換（點選立即看整站效果）：</span>
-      </div>
-      <div class="brand-pills" id="brand-pills"></div>
-    </div>
-  </div>
-
   <!-- Sticky Navigation -->
   <header class="site-nav">
     <div class="nav-inner">
@@ -1050,14 +992,6 @@
     (function () {
       'use strict';
 
-      var BRAND_PRESETS = [
-        { key: 'lumi', en: 'Lumi', zh: '露米', full: 'Lumi 露米', tagline: '點亮鄰里即時喘息雷達' },
-        { key: 'nido', en: 'Nido', zh: '暖巢', full: 'Nido 暖巢', tagline: '溫暖安全的雙世代守護巢' },
-        { key: 'kori', en: 'Kori', zh: '扣里', full: 'Kori 扣里', tagline: '一刻鐘內，鄰里神隊友即刻接手' },
-        { key: 'wellnest', en: 'Wellnest', zh: '微棲', full: 'Wellnest 微棲', tagline: '現代家庭與企業員工的安心微棲所' },
-        { key: 'poko', en: 'Poko', zh: '波可', full: 'Poko 波可', tagline: '輕盈無壓力的日常急援泡泡' }
-      ];
-
       var CITY_DATA = {
         taipei: {
           name: '台北市',
@@ -1109,28 +1043,9 @@
         });
       });
 
-      var activeBrandKey = 'lumi';
       var activeCity = 'taipei';
       var selectedDistrict = '大安區';
       var pledgeRole = 'family';
-
-      function applyBrand(key) {
-        var b = BRAND_PRESETS.find(function (item) { return item.key === key; }) || BRAND_PRESETS[0];
-        activeBrandKey = b.key;
-        document.title = b.full + '｜北中南三都親子 × 銀髮鄰里即時後援平台';
-        document.querySelectorAll('[data-brand-full]').forEach(function (el) { el.textContent = b.full; });
-        document.querySelectorAll('[data-brand-en]').forEach(function (el) { el.textContent = b.en; });
-        document.querySelectorAll('[data-brand-zh]').forEach(function (el) { el.textContent = b.zh; });
-        document.querySelectorAll('[data-brand-tagline]').forEach(function (el) { el.textContent = b.tagline; });
-        renderBrandPills();
-      }
-
-      function renderBrandPills() {
-        var wrap = document.getElementById('brand-pills');
-        wrap.innerHTML = BRAND_PRESETS.map(function (b) {
-          return '<button type="button" class="brand-pill ' + (b.key === activeBrandKey ? 'active' : '') + '" data-brand-key="' + b.key + '">' + b.full + '</button>';
-        }).join('');
-      }
 
       function calcPct(stat) {
         var pRatio = Math.min(1, stat.providers / PROVIDER_GOAL);
@@ -1199,11 +1114,6 @@
       }
 
       // Event bindings
-      document.getElementById('brand-pills').addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-brand-key]');
-        if (btn) applyBrand(btn.getAttribute('data-brand-key'));
-      });
-
       document.getElementById('city-tabs').addEventListener('click', function (e) {
         var tab = e.target.closest('[data-city]');
         if (tab) setCity(tab.getAttribute('data-city'));
@@ -1267,7 +1177,6 @@
         document.getElementById('pledge-modal').classList.remove('open');
       });
 
-      applyBrand('lumi');
       setCity('taipei');
     })();
   </script>
