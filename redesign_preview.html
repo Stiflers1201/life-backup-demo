@@ -1681,6 +1681,11 @@
       <button type="button" class="sim-btn" id="sim-hub" data-sim="hub">門廳總覽 (?mode=hub)</button>
       <button type="button" class="sim-btn" id="sim-elder" data-sim="elder">直達銀髮 (?mode=elder)</button>
       <button type="button" class="sim-btn" id="sim-child" data-sim="child">直達親子 (?mode=child)</button>
+      <span class="sim-label">｜三都情境：</span>
+      <button type="button" class="sim-btn" id="city-taipei" data-action="setCity" data-city="taipei">台北大安</button>
+      <button type="button" class="sim-btn active" id="city-taichung" data-action="setCity" data-city="taichung">台中北屯</button>
+      <button type="button" class="sim-btn" id="city-kaohsiung" data-action="setCity" data-city="kaohsiung">高雄左營</button>
+      <a href="./official_site.html" class="sim-btn" style="text-decoration:none;border-color:#F59E0B;color:#FDE68A;">前往品牌官網</a>
     </div>
   </div>
 
@@ -2032,7 +2037,29 @@
         );
       }
 
+      var CITY_META = {
+        taipei: {
+          label: '台北大安',
+          hospital: '台大醫院（總院／兒童醫院）',
+          address: '台北市大安區信義路三段 120 號',
+          radiusLabel: '台北大安 5km'
+        },
+        taichung: {
+          label: '台中北屯',
+          hospital: '中國醫藥大學附設醫院',
+          address: '台中市北屯區敦富路 368 號',
+          radiusLabel: '台中北屯 5km'
+        },
+        kaohsiung: {
+          label: '高雄左營',
+          hospital: '高雄榮民總醫院',
+          address: '高雄市左營區自由三路 280 號',
+          radiusLabel: '高雄左營 5km'
+        }
+      };
+
       var state = {
+        city: 'taichung', // 'taipei' | 'taichung' | 'kaohsiung'
         screen: 'HUB', // 'HUB' | 'WIZARD'
         mode: 'eldercare', // 'eldercare' | 'childcare'
         step: 1, // 1: 防災卡, 2: 挑選人員, 3: 即時時間軸 & 實況卡
@@ -2056,6 +2083,8 @@
         counterOffer: null, // null | { providerId, originalRate, buyerBidRate, status: 'PENDING' | 'ACCEPTED' }
         bookedDeal: null,   // { providerId, startMin, endMin, baseMins, overtimeMin, agreedRate, cashTotal, mode }
         arrivalState: 'EN_ROUTE', // 'EN_ROUTE' | 'SLID_ARRIVED' | 'VERIFIED_ACTIVE'
+        lateSim15m: false,
+        graceExtended10m: false,
         arrivalEvidence: {
           gpsDistM: 42,
           photoTaken: false,
@@ -2153,19 +2182,24 @@
         bHub.className = 'sim-btn' + (state.screen === 'HUB' ? ' active' : '');
         bEld.className = 'sim-btn' + (state.screen === 'WIZARD' && state.mode === 'eldercare' ? ' active' : '');
         bChd.className = 'sim-btn' + (state.screen === 'WIZARD' && state.mode === 'childcare' ? ' active-child' : '');
+        ['taipei', 'taichung', 'kaohsiung'].forEach(function (ck) {
+          var cBtn = document.getElementById('city-' + ck);
+          if (cBtn) cBtn.className = 'sim-btn' + (state.city === ck ? ' active' : '');
+        });
       }
 
       // =====================================================================
       // 3. 畫面渲染引擎
       // =====================================================================
       function renderHub() {
+        var cMeta = CITY_META[state.city] || CITY_META.taichung;
         var headerHtml =
           '<header class="app-header">' +
             '<div class="hub-header-title">' +
-              '<strong>人生後援總部</strong>' +
+              '<strong>雙世界即時後援總部</strong>' +
               '<span>請先選擇您今天要照顧的對象</span>' +
             '</div>' +
-            '<span class="region-chip">' + ICONS.pin + ' 台中北屯 5km</span>' +
+            '<span class="region-chip">' + ICONS.pin + ' ' + cMeta.radiusLabel + '</span>' +
           '</header>';
 
         var bodyHtml =
@@ -2176,7 +2210,7 @@
                 '<div class="hub-icon-box">' + ICONS.elderHeart + '</div>' +
                 '<div class="hub-card-body">' +
                   '<div class="hub-status-row">' +
-                    '<span class="live-pill">台中北屯 3 位在線</span>' +
+                    '<span class="live-pill">' + cMeta.label + ' 3 位在線</span>' +
                     (state.lastUsedMode === 'eldercare' ? '<span class="last-used-tag">上次使用</span>' : '') +
                   '</div>' +
                   '<div class="hub-card-title">銀髮急援</div>' +
@@ -2190,7 +2224,7 @@
                 '<div class="hub-icon-box">' + ICONS.childHome + '</div>' +
                 '<div class="hub-card-body">' +
                   '<div class="hub-status-row">' +
-                    '<span class="live-pill">台中北屯 2 位在線</span>' +
+                    '<span class="live-pill">' + cMeta.label + ' 2 位在線</span>' +
                     (state.lastUsedMode === 'childcare' ? '<span class="last-used-tag">上次使用</span>' : '') +
                   '</div>' +
                   '<div class="hub-card-title">親子急援</div>' +
@@ -2597,10 +2631,34 @@
           var verificationBuyerHtml = '';
           if (state.orderStatus === 'ACTIVE') {
             if (state.arrivalState === 'EN_ROUTE') {
+              var candCount = PROVIDERS[state.mode].filter(function (p) {
+                return p.id !== deal3.providerId && state.supplierOnline[p.id];
+              }).length;
+              var graceNoteHtml = state.graceExtended10m
+                ? '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#ECFDF5;border:1px solid #6EE7B7;font-size:12px;font-weight:800;color:#065F46;">已核准寬限 +10 分鐘（預計 ' + fmtMin(deal3.startMin + 10) + ' 前抵達 · 右側幫手已同步）</div>'
+                : '';
+              var late2BCardHtml = state.lateSim15m
+                ? '<div style="margin-top:10px;padding:12px;border-radius:14px;background:#FEF2F2;border:2px solid #F87171;">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
+                      '<strong style="font-size:13px;color:#991B1B;">決策 2B｜逾約定時間 &gt; 15 分鐘尚未滑動到場</strong>' +
+                      '<span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#FFFFFF;color:#B91C1C;border:1px solid #FECACA;">幫手 0 罰款保護</span>' +
+                    '</div>' +
+                    '<div style="font-size:12px;color:#7F1D1D;line-height:1.5;margin-bottom:10px;">' +
+                      '附近 5km 內目前還有 <b>' + candCount + ' 位在線合格候補幫手</b>可立即接手。請選擇您的決定：' +
+                    '</div>' +
+                    '<div style="display:flex;flex-direction:column;gap:7px;">' +
+                      '<button type="button" class="btn-primary" style="min-height:42px;font-size:13px;background:#B91C1C;" data-action="cancelAndReassign2B">免責免費取消・一鍵轉派候補幫手</button>' +
+                      '<button type="button" class="btn-secondary" style="min-height:40px;font-size:12.5px;" data-action="grantGrace10m2B">已聯繫幫手・同意再寬限 +10 分鐘</button>' +
+                    '</div>' +
+                  '</div>'
+                : '<button type="button" class="btn-secondary" style="margin-top:10px;min-height:38px;font-size:12px;border-style:dashed;" data-action="toggleLate15m">測試 2B：模擬遲到逾 15 分鐘 (T+15m) →</button>';
+
               verificationBuyerHtml =
                 '<div class="card" style="border-color:#93C5FD;background:#EFF6FF;">' +
                   '<div class="card-head"><div class="card-title" style="color:#1E40AF;">幫手前往中 · 等待現場滑動簽到</div><span class="pill-badge">約定 ' + slotStartStr + ' 到</span></div>' +
                   '<div style="font-size:13px;color:#1E3A8A;line-height:1.5;">請在<b>右側幫手手機</b>將「滑動確認到場」滑至最右側，即會觸發' + (isElder ? '遠端 GPS＋門牌拍照存證確認' : '現場 4 碼安全 PIN 核對') + '。</div>' +
+                  graceNoteHtml +
+                  late2BCardHtml +
                 '</div>';
             } else if (state.arrivalState === 'SLID_ARRIVED') {
               if (!isElder) {
@@ -2986,7 +3044,7 @@
               renderMicroTimeline(reqStart, reqEnd, supSlot.startMin, supSlot.endMin, fishingMatch.type || 'exact') +
               '<div style="font-size:13.5px;line-height:1.6;color:#1E293B;">' +
                 '<div><b>照顧對象：</b>' + (isElder ? '銀髮長輩（需陪診／協助）' : (draft.ageGroup === 'UNDER2' ? '未滿 2 歲幼兒' : '2 歲以上幼童')) + '</div>' +
-                '<div><b>預估位置：</b>台中北屯區（距您 ' + activeSup.dist + '）</div>' +
+                '<div><b>預估位置：</b>' + (CITY_META[state.city] ? CITY_META[state.city].label : '台中北屯') + '（距您 ' + activeSup.dist + '）</div>' +
                 '<div><b>敏感個資：</b><span style="color:#B45309;font-weight:700;">接單前依個資法隱藏，接單後解鎖</span></div>' +
                 '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #CBD5E1;display:flex;justify-content:space-between;align-items:center;" class="tabular">' +
                   '<span style="font-weight:800;">時薪 $' + bidRate + '/hr</span>' +
@@ -3028,6 +3086,9 @@
             arrivalSectionHtml =
               '<div class="card" style="border:2px solid var(--primary);background:#FFFFFF;">' +
                 '<div class="card-head"><div class="card-title">抵達現場請向右滑動簽到</div><span class="pill-badge">' + (isElder ? '銀髮雙軌驗證' : '親子 PIN 驗證') + '</span></div>' +
+                (state.graceExtended10m
+                  ? '<div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:#ECFDF5;border:1px solid #6EE7B7;font-size:12px;font-weight:800;color:#065F46;">買家已同意寬限 +10 分鐘（預計 ' + fmtMin(deal.startMin + 10) + ' 前抵達，0 罰款）</div>'
+                  : '') +
                 '<div style="font-size:12.5px;color:var(--text-sub);margin-bottom:10px;line-height:1.45;">必須滑到底（90% 以上）才算到場並鎖定服務起算時間戳；半途放開會自動彈回防誤觸。</div>' +
                 '<div class="slide-track" data-slide-arrive="true">' +
                   '<div class="slide-fill"></div>' +
@@ -3243,6 +3304,51 @@
         var act = actEl.getAttribute('data-action');
 
         switch (act) {
+          case 'setCity': {
+            var nextCity = actEl.getAttribute('data-city');
+            if (CITY_META[nextCity]) {
+              state.city = nextCity;
+              state.drafts.eldercare.hospital = CITY_META[nextCity].hospital;
+              state.drafts.childcare.address = CITY_META[nextCity].address;
+              showToast('已切換至【' + CITY_META[nextCity].label + '】三都即時情境');
+            }
+            break;
+          }
+
+          case 'toggleLate15m':
+            state.lateSim15m = !state.lateSim15m;
+            render();
+            break;
+
+          case 'grantGrace10m2B':
+            state.lateSim15m = false;
+            state.graceExtended10m = true;
+            showToast('2B 寬限確認：已通知幫手再寬限 +10 分鐘（0 罰款）');
+            break;
+
+          case 'cancelAndReassign2B': {
+            if (state.bookedDeal) {
+              var curId = state.bookedDeal.providerId;
+              var pool = PROVIDERS[state.mode];
+              var candidate = pool.find(function (p) { return p.id !== curId && state.supplierOnline[p.id]; }) || pool.find(function (p) { return p.id !== curId; }) || pool[0];
+              var nextRate = getProviderBidRate(candidate);
+              var totalMinsRe = state.bookedDeal.baseMins + (state.bookedDeal.overtimeMin || 0);
+              state.selectedProviderId[state.mode] = candidate.id;
+              state.supplierViewId[state.mode] = candidate.id;
+              state.bookedDeal.providerId = candidate.id;
+              state.bookedDeal.agreedRate = nextRate;
+              state.bookedDeal.cashTotal = Math.round((nextRate * totalMinsRe) / 60);
+              state.orderStatus = 'WAIT_ACCEPT';
+              state.timelineStage = 0;
+              state.arrivalState = 'EN_ROUTE';
+              state.lateSim15m = false;
+              state.graceExtended10m = false;
+              state.counterOffer = null;
+              showToast('2B 已免責取消原單（幫手 0 罰款），並一鍵轉派候補：' + candidate.name);
+            }
+            break;
+          }
+
           case 'enterMode':
             state.mode = actEl.getAttribute('data-mode');
             state.lastUsedMode = state.mode;
@@ -3422,6 +3528,8 @@
             state.orderStatus = 'WAIT_ACCEPT';
             state.timelineStage = 0;
             state.arrivalState = 'EN_ROUTE';
+            state.lateSim15m = false;
+            state.graceExtended10m = false;
             state.receiptState = 'NONE';
             state.counterOffer = null;
             state.arrivalEvidence = {
@@ -3483,6 +3591,8 @@
             state.orderStatus = 'ACTIVE';
             state.timelineStage = 1;
             state.arrivalState = 'EN_ROUTE';
+            state.lateSim15m = false;
+            state.graceExtended10m = false;
             state.receiptState = 'NONE';
             showToast('幫手已確認時段與金額！請在右側抵達後「滑動確認到場」');
             break;
@@ -3635,6 +3745,8 @@
             state.bookedDeal = null;
             state.counterOffer = null;
             state.arrivalState = 'EN_ROUTE';
+            state.lateSim15m = false;
+            state.graceExtended10m = false;
             state.receiptState = 'NONE';
             state.screen = 'HUB';
             state.step = 1;
@@ -3651,6 +3763,8 @@
             state.bookedDeal = null;
             state.counterOffer = null;
             state.arrivalState = 'EN_ROUTE';
+            state.lateSim15m = false;
+            state.graceExtended10m = false;
             state.receiptState = 'NONE';
             state.timelineStage = 1;
             state.playingAudioId = null;
@@ -3712,6 +3826,8 @@
         var deal = state.bookedDeal;
         var arrivedStr = deal ? fmtMin(deal.startMin) : '10:00';
         state.arrivalState = 'SLID_ARRIVED';
+        state.lateSim15m = false;
+        state.graceExtended10m = false;
         state.arrivalEvidence.arrivedAtStr = arrivedStr;
         showToast(
           state.mode === 'eldercare'
