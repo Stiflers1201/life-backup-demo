@@ -1243,6 +1243,427 @@
       .iphone-screen { border-radius: 0; }
       .status-bar { display: none; }
     }
+
+    /* =======================================================================
+     * P0 新增樣式：時段交集計費、3態出價、共識確認單、滑動到場、SOS、延時
+     * ======================================================================= */
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .gap-warn-banner {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF7ED;
+      border: 1px solid #FDBA74;
+      color: #C2410C;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin: 6px 0 8px;
+      line-height: 1.35;
+    }
+
+    .slot-opt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .slot-opt {
+      text-align: left;
+      border: 2px solid #E2E8F0;
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 8px 9px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .slot-opt.active {
+      border-color: var(--primary);
+      background: var(--primary-tint);
+    }
+    .slot-opt.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: #F8FAFC;
+    }
+    .slot-opt-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--primary);
+      background: #FFFFFF;
+      border: 1px solid var(--primary-soft);
+      border-radius: 999px;
+      padding: 1px 6px;
+      margin-bottom: 4px;
+    }
+    .slot-opt-time {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+    .slot-opt-price {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Quick Bid Stepper */
+    .bid-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 9px 10px;
+      margin-top: 8px;
+    }
+    .bid-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .bid-stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .bid-step-btn {
+      min-width: 58px;
+      height: 36px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--text-main);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .bid-step-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .bid-val-display {
+      flex: 1;
+      text-align: center;
+      background: #FFFFFF;
+      border: 1.5px solid var(--primary-soft);
+      border-radius: 10px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+    .bid-chip-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .bid-chip {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .bid-chip.active {
+      border-color: var(--primary);
+      background: var(--primary-tint);
+      color: var(--primary);
+    }
+    .bid-floor-note {
+      font-size: 11px;
+      color: #64748B;
+      margin-top: 5px;
+      font-weight: 700;
+    }
+
+    /* 供給端 3 態出價卡片 */
+    .sup-card-gold {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 2px solid #D97706;
+    }
+    .sup-card-standard {
+      background: #F0FDF4;
+      border: 2px solid #10B981;
+    }
+    .sup-card-low {
+      background: #F8FAFC;
+      border: 2px dashed #94A3B8;
+    }
+    .badge-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #FEF3C7;
+      border: 1px solid #F59E0B;
+      color: #B45309;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+    .badge-emerald {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #D1FAE5;
+      border: 1px solid #34D399;
+      color: #065F46;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+    .badge-slate {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #E2E8F0;
+      border: 1px solid #94A3B8;
+      color: #334155;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+    .btn-dark {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 14px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* 共識確認單 (Consensus Receipt Bottom Sheet) */
+    .receipt-hero {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .receipt-hero-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--primary-tint);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .receipt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .receipt-cell {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .receipt-cell-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+      margin-bottom: 2px;
+    }
+    .receipt-cell-val {
+      font-size: 16px;
+      font-weight: 900;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+    }
+    .receipt-total-box {
+      background: var(--primary-tint);
+      border: 1.5px solid var(--primary-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .receipt-total-amt {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .receipt-notice {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+    .receipt-disclaimer {
+      font-size: 11px;
+      color: #64748B;
+      line-height: 1.4;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    /* 滑動到場條 (Slide-to-Arrive) */
+    .slide-track {
+      position: relative;
+      height: 54px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #CBD5E1;
+    }
+    .slide-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 54px;
+      background: var(--primary-tint);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .slide-fill.animating, .slide-thumb.animating {
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide-label {
+      position: relative;
+      z-index: 1;
+      font-size: 13px;
+      font-weight: 900;
+      color: #334155;
+      padding-left: 34px;
+      pointer-events: none;
+    }
+    .slide-thumb {
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      cursor: grab;
+      z-index: 2;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);
+    }
+    .slide-thumb:active { cursor: grabbing; }
+
+    /* PIN 與 SOS 與延時 */
+    .pin-code-box {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 0.28em;
+      color: var(--primary);
+      background: #FFFFFF;
+      border: 2px dashed var(--primary-soft);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0;
+    }
+    .pin-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .pin-input {
+      flex: 1;
+      height: 44px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      background: #FFFFFF;
+    }
+    .sos-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: none;
+      background: #DC2626;
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.3);
+      white-space: nowrap;
+    }
+    .overtime-btn {
+      border: 1.5px solid var(--primary);
+      background: var(--primary-tint);
+      color: var(--primary);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .photo-stub {
+      border: 1.5px solid #10B981;
+      background: #ECFDF5;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: #065F46;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+    }
   </style>
 </head>
 <body>
@@ -1317,7 +1738,14 @@
         play: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5-11-6.5Z"/></svg>',
         pause: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
         share: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.3 10.9 7.4-4.3M8.3 13.1l7.4 4.3"/></svg>',
-        alert: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 5.8v5.5c0 4.8 3.2 9.1 7.5 10.2 4.3-1.1 7.5-5.4 7.5-10.2V5.8L12 2.5Z" fill="currentColor" fill-opacity="0.16"/><path d="M12 8.5v4.5M12 16.2h.01"/></svg>'
+        alert: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 5.8v5.5c0 4.8 3.2 9.1 7.5 10.2 4.3-1.1 7.5-5.4 7.5-10.2V5.8L12 2.5Z" fill="currentColor" fill-opacity="0.16"/><path d="M12 8.5v4.5M12 16.2h.01"/></svg>',
+        shieldClock: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 5.6v5.4c0 4.9 3.2 9.2 7.5 10.5 4.3-1.3 7.5-5.6 7.5-10.5V5.6L12 2.5Z" fill="currentColor" fill-opacity="0.14"/><circle cx="12" cy="11.5" r="4.2"/><path d="M12 9.5v2.2l1.6 1"/></svg>',
+        bolt: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12L13 2Z"/></svg>',
+        camera: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H9l1.5-2h3L15 5h2.5A2.5 2.5 0 0 1 20 7.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-10Z" fill="currentColor" fill-opacity="0.14"/><circle cx="12" cy="12.5" r="3"/></svg>',
+        lock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor" fill-opacity="0.15"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>',
+        clockPlus: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.12"/><path d="M12 7.5v4.5l3 1.5M18.5 16v5M16 18.5h5"/></svg>',
+        sos: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 3.5 19.5h17L12 2.5Z" fill="currentColor" fill-opacity="0.2"/><path d="M12 9.5v4.2M12 16.5h.01"/></svg>',
+        cash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5" fill="currentColor" fill-opacity="0.14"/><circle cx="12" cy="12" r="2.5"/></svg>'
       };
 
       // =====================================================================
@@ -1463,8 +1891,63 @@
         return Number.isInteger(hrs) ? hrs + 'h' : hrs.toFixed(1) + 'h';
       }
 
+      function fmtDurationLabel(mins) {
+        var hrs = mins / 60;
+        return (Number.isInteger(hrs) ? hrs : hrs.toFixed(1)) + ' 小時';
+      }
+
+      function getFloorRate(baseRate) {
+        return Math.round((baseRate * 0.85) / 10) * 10;
+      }
+
+      function computeBillingOptions(reqStart, reqEnd, supStart, supEnd, rate) {
+        var overlapStart = Math.max(reqStart, supStart);
+        var overlapEnd = Math.min(reqEnd, supEnd);
+        var overlapMin = Math.max(0, overlapEnd - overlapStart);
+        var supFullMin = Math.max(0, supEnd - supStart);
+        var isExact = (reqStart === supStart && reqEnd === supEnd);
+        var supCoversReq = (supStart <= reqStart && supEnd >= reqEnd);
+        var canUseOverlap = overlapMin >= 60;
+
+        var gaps = [];
+        if (supStart > reqStart) {
+          gaps.push(fmtMin(reqStart) + '–' + fmtMin(supStart) + ' 未涵蓋');
+        }
+        if (supEnd < reqEnd) {
+          gaps.push(fmtMin(supEnd) + '–' + fmtMin(reqEnd) + ' 未涵蓋');
+        }
+
+        var overlapLabel = supCoversReq ? '依需求時段' : '只做重疊時段';
+        var fullLabel = supStart < reqStart && supEnd === reqEnd ? '提早配合整段' : '配合幫手整段';
+
+        return {
+          isExact: isExact,
+          supCoversReq: supCoversReq,
+          canUseOverlap: canUseOverlap,
+          gapText: gaps.length ? (gaps.join('、') + '（建議與幫手重疊計費或改配合整段）') : '',
+          overlapOpt: {
+            key: 'overlap',
+            label: overlapLabel,
+            startMin: overlapStart,
+            endMin: overlapEnd,
+            mins: overlapMin,
+            cashTotal: Math.round((rate * overlapMin) / 60)
+          },
+          fullOpt: {
+            key: 'full',
+            label: fullLabel,
+            startMin: supStart,
+            endMin: supEnd,
+            mins: supFullMin,
+            cashTotal: Math.round((rate * supFullMin) / 60)
+          }
+        };
+      }
+
       function evaluateTimeFishing(reqStart, reqEnd, supStart, supEnd, flexEnabled) {
-        var overlap = Math.max(0, Math.min(reqEnd, supEnd) - Math.max(reqStart, supStart));
+        var overlapStart = Math.max(reqStart, supStart);
+        var overlapEnd = Math.min(reqEnd, supEnd);
+        var overlap = Math.max(0, overlapEnd - overlapStart);
         var diffStart = supStart - reqStart; // < 0 代表幫手可提早
         var diffEnd = supEnd - reqEnd; // > 0 代表幫手可多撐更久
 
@@ -1483,13 +1966,22 @@
         }
 
         if (overlap >= 60 && Math.abs(diffStart) <= 90 && Math.abs(diffEnd) <= 120) {
+          if (supStart <= reqStart && supEnd >= reqEnd) {
+            return {
+              matched: true,
+              type: 'earlier',
+              priority: 2,
+              pillText: '幫手整段包覆 ' + fmtMin(supStart) + '–' + fmtMin(supEnd) + ' · 可提早到',
+              ctaSlot: fmtMin(reqStart) + '–' + fmtMin(reqEnd)
+            };
+          }
           if (diffStart < 0) {
             return {
               matched: true,
               type: 'earlier',
               priority: 2,
-              pillText: '可提早 ' + fmtHoursDiff(Math.abs(diffStart)) + ' · ' + fmtMin(supStart) + ' 就能來',
-              ctaSlot: fmtMin(supStart) + '–' + fmtMin(supEnd)
+              pillText: '可提早 ' + fmtHoursDiff(Math.abs(diffStart)) + ' · ' + fmtMin(supStart) + ' 到場',
+              ctaSlot: fmtMin(overlapStart) + '–' + fmtMin(overlapEnd)
             };
           }
           if (diffEnd > 0) {
@@ -1497,16 +1989,16 @@
               matched: true,
               type: 'later',
               priority: 3,
-              pillText: '可順延至 ' + fmtMin(supEnd) + ' · 多撐 ' + fmtHoursDiff(diffEnd),
-              ctaSlot: fmtMin(supStart) + '–' + fmtMin(supEnd)
+              pillText: '可順延至 ' + fmtMin(supEnd) + ' · 重疊 ' + fmtMin(overlapStart) + '–' + fmtMin(overlapEnd),
+              ctaSlot: fmtMin(overlapStart) + '–' + fmtMin(overlapEnd)
             };
           }
           return {
             matched: true,
             type: 'partial',
             priority: 4,
-            pillText: '彈性空檔 ' + fmtMin(supStart) + '–' + fmtMin(supEnd),
-            ctaSlot: fmtMin(supStart) + '–' + fmtMin(supEnd)
+            pillText: '部分重疊 ' + fmtMin(overlapStart) + '–' + fmtMin(overlapEnd),
+            ctaSlot: fmtMin(overlapStart) + '–' + fmtMin(overlapEnd)
           };
         }
 
@@ -1552,16 +2044,31 @@
         supplierViewId: { eldercare: 'e1', childcare: 'c1' },
         supplierOnline: { e1: true, e2: true, e3: true, c1: true, c3: true, c2: true },
         supplierSlots: {
-          e1: { startMin: 600, endMin: 780 }, // 10:00-13:00 (剛好吻合)
+          e1: { startMin: 600, endMin: 780 }, // 10:00-13:00 (剛好吻合或與 09-12 部分重疊)
           e2: { startMin: 540, endMin: 720 }, // 09:00-12:00 (可提早 1h)
-          e3: { startMin: 630, endMin: 870 }, // 10:30-14:30 (可順延多撐 1.5h)
+          e3: { startMin: 630, endMin: 870 }, // 10:30-14:30 (可順延多撐 1.5h，原價 $400)
           c1: { startMin: 600, endMin: 780 }, // 10:00-13:00
           c3: { startMin: 540, endMin: 720 }, // 09:00-12:00 (可提早 1h)
           c2: { startMin: 630, endMin: 870 }  // 10:30-14:30 (可順延多撐 1.5h)
         },
+        slotChoice: {},
+        bidRateByProv: {},
+        counterOffer: null, // null | { providerId, originalRate, buyerBidRate, status: 'PENDING' | 'ACCEPTED' }
+        bookedDeal: null,   // { providerId, startMin, endMin, baseMins, overtimeMin, agreedRate, cashTotal, mode }
+        arrivalState: 'EN_ROUTE', // 'EN_ROUTE' | 'SLID_ARRIVED' | 'VERIFIED_ACTIVE'
+        arrivalEvidence: {
+          gpsDistM: 42,
+          photoTaken: false,
+          pinCode: '4829',
+          pinInput: '',
+          verifiedBy: null,
+          arrivedAtStr: null
+        },
+        receiptState: 'NONE', // 'NONE' | 'SUP_CONFIRMED' | 'BOTH_CONFIRMED'
         verifyTargetId: null,
         playingAudioId: null,
-        modal: null, // null | 'SAFE_SWITCH' | 'VOICE_SOS' | 'FLEX_PREVIEW' | 'VERIFY_PROVIDER' | 'VERIFY_BUYER'
+        modal: null, // null | 'SAFE_SWITCH' | 'VOICE_SOS' | 'FLEX_PREVIEW' | 'VERIFY_PROVIDER' | 'VERIFY_BUYER' | 'CONFIRM_BUYER' | 'SOS_DRAWER'
+        supModal: null, // null | 'CONFIRM_SUPPLIER' | 'SOS_DRAWER'
         toast: null,
         dirty: { eldercare: false, childcare: false },
         drafts: {
@@ -1593,6 +2100,33 @@
           }
         }
       };
+
+      function getProviderBidRate(prov) {
+        var v = state.bidRateByProv[prov.id];
+        return typeof v === 'number' ? v : prov.rate;
+      }
+
+      function getSelectedDealDraft(prov) {
+        var draft = state.drafts[state.mode];
+        var reqStart = draft.startMin;
+        var reqEnd = draft.startMin + draft.durationMin;
+        var supSlot = state.supplierSlots[prov.id];
+        var agreedRate = getProviderBidRate(prov);
+        var opts = computeBillingOptions(reqStart, reqEnd, supSlot.startMin, supSlot.endMin, agreedRate);
+        var chosenKey = state.slotChoice[prov.id] || (opts.canUseOverlap ? 'overlap' : 'full');
+        if (!opts.canUseOverlap) chosenKey = 'full';
+        var chosen = chosenKey === 'full' ? opts.fullOpt : opts.overlapOpt;
+        return {
+          provider: prov,
+          opts: opts,
+          chosenKey: chosenKey,
+          startMin: chosen.startMin,
+          endMin: chosen.endMin,
+          baseMins: chosen.mins,
+          agreedRate: agreedRate,
+          cashTotal: chosen.cashTotal
+        };
+      }
 
       var appMount = document.getElementById('app-mount');
       var screenRoot = document.getElementById('screen-root');
@@ -1706,15 +2240,19 @@
         var iconSvg = isElder ? ICONS.shield : ICONS.childHome;
         var modeTitle = isElder ? '銀髮急援 · 北屯圈' : '親子急援 · 北屯圈';
 
-        // Step 3（已鎖單進行中）故意隱藏「切換後援」，防止途中誤觸
+        // Step 3（已鎖單進行中）故意隱藏「切換後援」，防止途中誤觸，並提供常駐紅色 SOS 按鈕
         var leftActionHtml = state.step < 3
           ? '<button type="button" class="header-back-btn" data-action="tryBackToHub">' + ICONS.arrowLeft + ' 切換後援</button>'
           : '<span style="font-size:13px;font-weight:900;color:var(--primary);">安全履約中</span>';
 
+        var rightHeaderHtml = state.step === 3
+          ? '<div style="display:flex;align-items:center;gap:6px;"><span class="context-badge">' + iconSvg + ' ' + modeTitle + '</span><button type="button" class="sos-btn" data-action="openSosDrawer" data-side="buyer">' + ICONS.sos + ' SOS</button></div>'
+          : '<span class="context-badge">' + iconSvg + ' ' + modeTitle + '</span>';
+
         var headerHtml =
           '<header class="app-header">' +
             leftActionHtml +
-            '<span class="context-badge">' + iconSvg + ' ' + modeTitle + '</span>' +
+            rightHeaderHtml +
           '</header>';
 
         var stepperHtml =
@@ -1840,7 +2378,7 @@
         }
 
         // -------------------------------------------------------------------
-        // Step 2：時間釣魚卡片 + 微時間軸 + 4項實名徽章 + 底部試算條
+        // Step 2：時間釣魚卡片 + 雙方案計費膠囊 + 出價微調 + 共識確認入口
         // -------------------------------------------------------------------
         else if (state.step === 2) {
           var reqStart = draft.startMin;
@@ -1865,6 +2403,7 @@
             state.selectedProviderId[state.mode] = selEntry.provider.id;
           }
           var selProv = selEntry ? selEntry.provider : null;
+          var selDeal = selProv ? getSelectedDealDraft(selProv) : null;
 
           var cardsHtml = matchedEntries.length === 0
             ? '<div class="card danger" style="text-align:center;padding:18px 14px;">' +
@@ -1880,10 +2419,61 @@
                 var match = entry.match;
                 var isSel = selProv && p.id === selProv.id;
                 var isPlaying = state.playingAudioId === p.id;
+                var dealInfo = getSelectedDealDraft(p);
+                var opts = dealInfo.opts;
+                var curBid = dealInfo.agreedRate;
+                var floorRate = getFloorRate(p.rate);
+                var diffRate = curBid - p.rate;
+                var rateStatusText = diffRate > 0
+                  ? ('加碼 +$' + diffRate + '/hr 優先')
+                  : (diffRate < 0 ? ('低於原價 -$' + Math.abs(diffRate) + '/hr') : '符合幫手原價');
+                var rateStatusColor = diffRate > 0 ? '#B45309' : (diffRate < 0 ? '#475569' : '#059669');
+
                 var bars = '';
                 var heights = [35, 65, 90, 48, 82, 55, 95, 42, 76, 50, 88, 60, 40, 72];
                 for (var i = 0; i < heights.length; i++) {
                   bars += '<span class="wave-bar" style="--h:' + heights[i] + '%;--d:' + (i * 0.06) + 's;"></span>';
+                }
+
+                var billingPanelHtml = '';
+                if (isSel) {
+                  var overlapDisabled = !opts.canUseOverlap;
+                  var capsulesHtml = !opts.isExact
+                    ? (opts.gapText ? '<div class="gap-warn-banner">' + ICONS.alert + '<span>' + opts.gapText + '</span></div>' : '') +
+                      '<div class="slot-opt-grid" data-stop="true">' +
+                        '<button type="button" class="slot-opt ' + (dealInfo.chosenKey === 'overlap' && !overlapDisabled ? 'active' : '') + (overlapDisabled ? ' disabled' : '') + '" ' + (overlapDisabled ? 'disabled' : 'data-action="setSlotChoice" data-id="' + p.id + '" data-choice="overlap"') + '>' +
+                          '<span class="slot-opt-tag">' + (overlapDisabled ? '重疊不足 1h' : opts.overlapOpt.label) + '</span>' +
+                          '<div class="slot-opt-time">' + fmtMin(opts.overlapOpt.startMin) + '–' + fmtMin(opts.overlapOpt.endMin) + '</div>' +
+                          '<div class="slot-opt-price">' + (overlapDisabled ? '不可單選' : fmtDurationLabel(opts.overlapOpt.mins) + ' · $' + opts.overlapOpt.cashTotal) + '</div>' +
+                        '</button>' +
+                        '<button type="button" class="slot-opt ' + (dealInfo.chosenKey === 'full' ? 'active' : '') + '" data-action="setSlotChoice" data-id="' + p.id + '" data-choice="full">' +
+                          '<span class="slot-opt-tag">' + opts.fullOpt.label + '</span>' +
+                          '<div class="slot-opt-time">' + fmtMin(opts.fullOpt.startMin) + '–' + fmtMin(opts.fullOpt.endMin) + '</div>' +
+                          '<div class="slot-opt-price">' + fmtDurationLabel(opts.fullOpt.mins) + ' · $' + opts.fullOpt.cashTotal + '</div>' +
+                        '</button>' +
+                      '</div>'
+                    : '<div style="margin:6px 0 8px;padding:7px 10px;border-radius:10px;background:#ECFDF5;border:1px solid #A7F3D0;font-size:12px;font-weight:800;color:#065F46;">時段完全吻合：' + fmtMin(dealInfo.startMin) + '–' + fmtMin(dealInfo.endMin) + '（' + fmtDurationLabel(dealInfo.baseMins) + ' · $' + dealInfo.cashTotal + '）</div>';
+
+                  var bidPanelHtml =
+                    '<div class="bid-box" data-stop="true">' +
+                      '<div class="bid-head">' +
+                        '<span style="font-size:12px;font-weight:900;color:var(--text-main);">我的出價時薪（幫手原價 $' + p.rate + '）</span>' +
+                        '<span style="font-size:11.5px;font-weight:900;color:' + rateStatusColor + ';">' + rateStatusText + '</span>' +
+                      '</div>' +
+                      '<div class="bid-stepper-row">' +
+                        '<button type="button" class="bid-step-btn" data-action="stepBid" data-id="' + p.id + '" data-delta="-50"' + (curBid <= floorRate ? ' disabled' : '') + '>-50</button>' +
+                        '<div class="bid-val-display">NT$ ' + curBid + ' / hr</div>' +
+                        '<button type="button" class="bid-step-btn" data-action="stepBid" data-id="' + p.id + '" data-delta="50">+50</button>' +
+                      '</div>' +
+                      '<div class="bid-chip-row">' +
+                        '<button type="button" class="bid-chip ' + (curBid === p.rate ? 'active' : '') + '" data-action="setBidPreset" data-id="' + p.id + '" data-rate="' + p.rate + '">原價 $' + p.rate + '</button>' +
+                        '<button type="button" class="bid-chip ' + (curBid === p.rate + 50 ? 'active' : '') + '" data-action="setBidPreset" data-id="' + p.id + '" data-rate="' + (p.rate + 50) + '">+$50 急單優先</button>' +
+                        '<button type="button" class="bid-chip ' + (curBid === p.rate + 100 ? 'active' : '') + '" data-action="setBidPreset" data-id="' + p.id + '" data-rate="' + (p.rate + 100) + '">+$100 熱門時段</button>' +
+                      '</div>' +
+                      (curBid <= floorRate ? '<div class="bid-floor-note">為尊重照護專業，最低出價不低於原價 85%（$' + floorRate + '/hr）</div>' : '') +
+                    '</div>';
+
+                  billingPanelHtml = capsulesHtml + bidPanelHtml;
                 }
 
                 return (
@@ -1901,6 +2491,7 @@
                       '</div>' +
                     '</div>' +
                     renderMicroTimeline(reqStart, reqEnd, slot.startMin, slot.endMin, match.type) +
+                    billingPanelHtml +
                     '<div class="prov-tags">' + p.tags.map(function (t) { return '<span class="warm-tag">' + t + '</span>'; }).join('') + '</div>' +
                     '<div class="voice-player ' + (isPlaying ? 'playing' : '') + '">' +
                       '<button type="button" class="play-circle" data-action="toggleVoice" data-id="' + p.id + '" aria-label="播放語音自介">' + (isPlaying ? ICONS.pause : ICONS.play) + '</button>' +
@@ -1940,42 +2531,43 @@
             cardsHtml +
             legalChecksHtml;
 
-          footerHtml = selEntry
+          footerHtml = selDeal
             ? '<div class="sticky-footer">' +
-                '<div class="sticky-price-row">' +
-                  '<span>雙向實名保障 <b>NT$ 99</b></span>' +
-                  '<span>時薪 <b>$' + selProv.rate + '/hr</b> 現場直付 0% 抽成</span>' +
+                '<div class="sticky-price-row tabular">' +
+                  '<span>合意 <b>' + fmtMin(selDeal.startMin) + '–' + fmtMin(selDeal.endMin) + '</b> (' + fmtDurationLabel(selDeal.baseMins) + ')</span>' +
+                  '<span>現場直付 <b style="color:var(--primary);font-size:13px;">NT$ ' + selDeal.cashTotal + '</b></span>' +
                 '</div>' +
-                '<button type="button" class="btn-primary" data-action="confirmLock"' + (readyToLock ? '' : ' disabled') + '>' +
-                  (readyToLock ? '以 ' + selEntry.match.ctaSlot + ' 立即鎖單' : '請先勾選上方安全確認框') +
+                '<button type="button" class="btn-primary" data-action="openBuyerConfirm"' + (readyToLock ? '' : ' disabled') + '>' +
+                  (readyToLock ? '核對時段與金額並鎖單 (' + fmtMin(selDeal.startMin) + ' 到場)' : '請先勾選上方安全確認框') +
                 '</button>' +
               '</div>'
             : '';
         }
 
         // -------------------------------------------------------------------
-        // Step 3：Honor Care 即時照護時間軸 + Leo 家庭群組實況轉播卡
+        // Step 3：共識履約、雙軌到場驗證、+30分延時、Honor Care 時間軸、LINE 分享卡
         // -------------------------------------------------------------------
         else if (state.step === 3) {
           var selProv3 = PROVIDERS[state.mode].find(function (p) { return p.id === state.selectedProviderId[state.mode]; }) || PROVIDERS[state.mode][0];
-          var bookedSlot = state.supplierSlots[selProv3.id];
-          var slotStartStr = fmtMin(bookedSlot.startMin);
-          var slotEndStr = fmtMin(bookedSlot.endMin);
-          var prepStr = fmtMin(bookedSlot.startMin - 15);
-          var midStr = fmtMin(Math.round((bookedSlot.startMin + bookedSlot.endMin) / 2));
+          var deal3 = state.bookedDeal || getSelectedDealDraft(selProv3);
+          var totalMins3 = deal3.baseMins + (deal3.overtimeMin || 0);
+          var slotStartStr = fmtMin(deal3.startMin);
+          var slotEndStr = fmtMin(deal3.endMin);
+          var prepStr = fmtMin(deal3.startMin - 15);
+          var midStr = fmtMin(Math.round((deal3.startMin + deal3.endMin) / 2));
 
           var stepsData = isElder
             ? [
-                { t: prepStr + ' 已出發前往林爺爺家', d: selProv3.name + ' 已從北屯出發，預約時段 ' + slotStartStr + '–' + slotEndStr },
-                { t: slotStartStr + ' 已抵達並完成門禁交接', d: '雙方已核對《防災護照》與 119 緊急聯絡授權' },
+                { t: prepStr + ' 已出發前往林爺爺家', d: selProv3.name + ' 準時出發，合意時段 ' + slotStartStr + '–' + slotEndStr },
+                { t: (state.arrivalEvidence.arrivedAtStr || slotStartStr) + ' 滑動抵達並完成遠端存證', d: 'GPS ' + state.arrivalEvidence.gpsDistM + 'm 內 + 門牌環境存證，家屬已知悉' },
                 { t: midStr + ' 陪同就醫看診與領藥中', d: '目前於中國醫骨科候診順利，長輩心情穩定' },
-                { t: slotEndStr + ' 安全送返家中並結案', d: '尾款現場直付結清，24h 後自動永久遮罩醫療個資' }
+                { t: slotEndStr + ' 安全送返家中並雙向收現結案', d: '現場直付 NT$ ' + deal3.cashTotal + '（0% 抽成），24h 後永久遮罩醫療個資' }
               ]
             : [
-                { t: prepStr + ' 已出發前往家中', d: selProv3.name + ' 攜帶急救手冊出發，預約時段 ' + slotStartStr + '–' + slotEndStr },
-                { t: slotStartStr + ' 已安全到府接手', d: '已核對小湯圓花生過敏防災卡並完成交接' },
+                { t: prepStr + ' 已出發前往家中', d: selProv3.name + ' 攜帶急救手冊出發，合意時段 ' + slotStartStr + '–' + slotEndStr },
+                { t: (state.arrivalEvidence.arrivedAtStr || slotStartStr) + ' 滑動抵達並通過 4 碼 PIN 核對', d: '已核對小湯圓花生過敏防災卡並當面交接' },
                 { t: midStr + ' 繪本陪讀與補水互動中', d: '寶寶情緒穩定，準備午休小睡' },
-                { t: slotEndStr + ' 家長返家交接結案', d: '尾款現場直付 0% 抽成，24h 後自動永久遮罩地址' }
+                { t: slotEndStr + ' 家長返家交接並雙向收現結案', d: '現場直付 NT$ ' + deal3.cashTotal + '（0% 抽成），24h 後永久遮罩地址' }
               ];
 
           var tlHtml = stepsData.map(function (item, idx) {
@@ -1989,18 +2581,88 @@
             );
           }).join('');
 
+          var counterBannerHtml = (state.counterOffer && state.counterOffer.status === 'PENDING' && state.orderStatus === 'WAIT_ACCEPT')
+            ? '<div class="card" style="background:#FFFBEB;border:2px solid #F59E0B;">' +
+                '<div class="card-head"><div class="card-title" style="color:#92400E;">幫手回覆希望維持原價</div><span class="badge-gold">議價回應</span></div>' +
+                '<div style="font-size:13px;color:#78350F;line-height:1.5;margin-bottom:10px;">' +
+                  selProv3.name + ' 表示因照顧風險與專業工時，希望維持原價 <b>$' + state.counterOffer.originalRate + '/hr</b>（調整後總額 <b>NT$ ' + Math.round((state.counterOffer.originalRate * deal3.baseMins) / 60) + '</b>）。' +
+                '</div>' +
+                '<div style="display:flex;gap:8px;">' +
+                  '<button type="button" class="btn-primary" style="min-height:42px;font-size:13px;" data-action="acceptCounterOffer">同意原價 $' + state.counterOffer.originalRate + ' 並鎖單</button>' +
+                  '<button type="button" class="btn-secondary" style="min-height:42px;font-size:13px;width:auto;padding:0 12px;" data-action="backStep2FromWait">重選幫手</button>' +
+                '</div>' +
+              '</div>'
+            : '';
+
+          var verificationBuyerHtml = '';
+          if (state.orderStatus === 'ACTIVE') {
+            if (state.arrivalState === 'EN_ROUTE') {
+              verificationBuyerHtml =
+                '<div class="card" style="border-color:#93C5FD;background:#EFF6FF;">' +
+                  '<div class="card-head"><div class="card-title" style="color:#1E40AF;">幫手前往中 · 等待現場滑動簽到</div><span class="pill-badge">約定 ' + slotStartStr + ' 到</span></div>' +
+                  '<div style="font-size:13px;color:#1E3A8A;line-height:1.5;">請在<b>右側幫手手機</b>將「滑動確認到場」滑至最右側，即會觸發' + (isElder ? '遠端 GPS＋門牌拍照存證確認' : '現場 4 碼安全 PIN 核對') + '。</div>' +
+                '</div>';
+            } else if (state.arrivalState === 'SLID_ARRIVED') {
+              if (!isElder) {
+                verificationBuyerHtml =
+                  '<div class="card" style="border:2px solid var(--primary);background:var(--primary-tint);">' +
+                    '<div class="card-head"><div class="card-title">幫手已滑動抵達！請核對 4 碼開工密碼</div><span class="pill-badge">親子現場雙向驗證</span></div>' +
+                    '<div style="font-size:12.5px;color:var(--text-sub);line-height:1.45;">為確保保母已當面交接寶寶，請將下方 4 碼報給右側幫手輸入，或當面確認無誤後直接一鍵放行：</div>' +
+                    '<div class="pin-code-box">' + state.arrivalEvidence.pinCode + '</div>' +
+                    '<button type="button" class="btn-primary" style="min-height:44px;" data-action="confirmArrivalPinBuyer">當面確認無誤・1 鍵解鎖開工計時</button>' +
+                  '</div>';
+              } else {
+                verificationBuyerHtml =
+                  '<div class="card" style="border:2px solid var(--primary);background:var(--primary-tint);">' +
+                    '<div class="card-head"><div class="card-title">銀髮遠端到場驗證通知</div><span class="pill-badge">GPS ' + state.arrivalEvidence.gpsDistM + 'm 內</span></div>' +
+                    '<div style="font-size:13px;color:var(--text-main);line-height:1.5;margin-bottom:8px;">' +
+                      selProv3.name + ' 已於 <b>' + (state.arrivalEvidence.arrivedAtStr || slotStartStr) + '</b> 抵達長輩住家範圍（距目標 ' + state.arrivalEvidence.gpsDistM + ' 公尺）。' +
+                    '</div>' +
+                    (state.arrivalEvidence.photoTaken
+                      ? '<div class="photo-stub">' + ICONS.camera + '<span>已收到幫手上傳「門牌／客廳環境即拍存證」（無拍攝長輩人臉）</span></div>'
+                      : '<div style="font-size:12px;color:#B45309;font-weight:700;margin-bottom:8px;">提醒：幫手可在右側補拍門牌存證；您亦可立即確認開工或開會 10 分鐘後依 GPS 紀錄自動起算。</div>') +
+                    '<button type="button" class="btn-primary" style="min-height:44px;" data-action="confirmArrivalElderBuyer">1 鍵確認幫手已到場並開始計時</button>' +
+                  '</div>';
+              }
+            } else if (state.arrivalState === 'VERIFIED_ACTIVE') {
+              verificationBuyerHtml =
+                '<div class="card tint">' +
+                  '<div class="card-head">' +
+                    '<div class="card-title">已確認到場開工 · 現場即時計費</div>' +
+                    '<span class="pill-badge">' + (state.arrivalEvidence.verifiedBy === 'TIMEOUT_AUTO' ? '10m 逾時存證起算' : '雙向核驗通過') + '</span>' +
+                  '</div>' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;" class="tabular">' +
+                    '<div><div style="font-size:11.5px;color:var(--text-muted);">履約時段（共 ' + fmtDurationLabel(totalMins3) + '）</div><div style="font-size:16px;font-weight:900;">' + slotStartStr + ' – ' + slotEndStr + '</div></div>' +
+                    '<div style="text-align:right;"><div style="font-size:11.5px;color:var(--text-muted);">現場應付總額 ($' + deal3.agreedRate + '/hr)</div><div style="font-size:18px;font-weight:900;color:var(--primary);">NT$ ' + deal3.cashTotal + '</div></div>' +
+                  '</div>' +
+                  '<button type="button" class="overtime-btn" style="width:100%;" data-action="addOvertime">' + ICONS.clockPlus + '<span>臨時需要延長？雙向加購 +30 分延時（+$' + Math.round(deal3.agreedRate * 0.5) + '）</span></button>' +
+                  (state.receiptState === 'SUP_CONFIRMED'
+                    ? '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--primary-soft);">' +
+                        '<div style="font-size:12.5px;font-weight:800;color:#065F46;margin-bottom:8px;">幫手已按下服務完成並確認收現 NT$ ' + deal3.cashTotal + '，請您核對後點擊結案：</div>' +
+                        '<button type="button" class="btn-primary" style="min-height:44px;" data-action="buyerConfirmPaid">' + ICONS.cash + ' 確認已現場支付 NT$ ' + deal3.cashTotal + ' 並結案</button>' +
+                      '</div>'
+                    : '') +
+                '</div>';
+            }
+          }
+
           var statusHeadTitle = state.orderStatus === 'WAIT_ACCEPT'
-            ? '已送出 5:00 鎖單・等待幫手應答'
-            : (state.orderStatus === 'COMPLETED' ? '服務已結案・尾款現場直付結清' : '鎖單成功 · 現場直付 0% 抽成');
+            ? '已送出共識鎖單・等待幫手應答'
+            : (state.orderStatus === 'COMPLETED' ? '服務已結案・雙方確認現場付訖' : (state.arrivalState === 'VERIFIED_ACTIVE' ? '現場履約計時中 · 0% 抽成' : '幫手已接單 · 準備現場交接'));
           var statusHeadSub = state.orderStatus === 'WAIT_ACCEPT'
-            ? '右側供給方手機已跳出急單通知！請在右側點「立即接單」即可解鎖時間軸。'
-            : '開會或上班時不用反覆打電話，右側幫手打卡後下方時間軸會即時同步推進。';
+            ? '合意時段 ' + slotStartStr + '–' + slotEndStr + '，時薪 $' + deal3.agreedRate + '/hr，預估現場直付 NT$ ' + deal3.cashTotal + '。請於右側幫手端點選接單或議價回覆。'
+            : (state.orderStatus === 'COMPLETED'
+              ? '本次總計服務 ' + fmtDurationLabel(totalMins3) + '，已雙向確認現場現金結清 NT$ ' + deal3.cashTotal + '。系統將於 24 小時後永久遮罩敏感個資。'
+              : '頂部紅色 SOS 可隨時聯繫 119／緊急聯絡人；下方時間軸與右側幫手動作即時同步。');
 
           bodyContent =
+            counterBannerHtml +
             '<div class="card ' + (state.orderStatus === 'WAIT_ACCEPT' ? '' : 'tint') + '" style="' + (state.orderStatus === 'WAIT_ACCEPT' ? 'background:#FFFBEB;border-color:#FCD34D;' : '') + '">' +
-              '<div class="card-head"><div class="card-title">' + statusHeadTitle + '</div><span class="pill-badge ' + (state.orderStatus === 'WAIT_ACCEPT' ? 'warn' : '') + '">' + selProv3.name.split(' ')[0] + '</span></div>' +
+              '<div class="card-head"><div class="card-title">' + statusHeadTitle + '</div><span class="pill-badge ' + (state.orderStatus === 'WAIT_ACCEPT' ? 'warn' : '') + ' tabular">NT$ ' + deal3.cashTotal + '</span></div>' +
               '<div style="font-size:13px;color:var(--text-sub);line-height:1.5;">' + statusHeadSub + '</div>' +
             '</div>' +
+
+            verificationBuyerHtml +
 
             '<div class="card">' +
               '<div class="card-head">' +
@@ -2144,6 +2806,101 @@
           );
         }
 
+        if (state.modal === 'CONFIRM_BUYER') {
+          var cbList = PROVIDERS[state.mode];
+          var cbProv = cbList.find(function (p) { return p.id === state.selectedProviderId[state.mode]; }) || cbList[0];
+          var cbDeal = getSelectedDealDraft(cbProv);
+          return renderConsensusSheet('buyer', cbDeal, cbProv);
+        }
+
+        if (state.modal === 'SOS_DRAWER') {
+          return renderSosSheet('closeModal');
+        }
+
+        return '';
+      }
+
+      function renderConsensusSheet(side, deal, prov) {
+        var isBuyer = side === 'buyer';
+        var closeAct = isBuyer ? 'closeModal' : 'closeSupModal';
+        var submitAct = isBuyer ? 'confirmLockFinal' : 'supplierAcceptFinal';
+        var titleText = isBuyer ? '確認服務時段與現場直付金額' : '確認接單時段與實拿現金總額';
+        var subText = isBuyer
+          ? '送出後右側幫手端將收到一致的時段與金額契約，避免現場認知落差。'
+          : '接單後即解鎖家屬精準聯絡與門牌，雙方均依此 5 項數字現場履約。';
+        var totalLabel = isBuyer ? '現場直付總額（0% 抽成）' : '幫手實拿現金總額（0% 抽成）';
+        var btnText = isBuyer
+          ? ('確認以上共識，以 NT$ ' + deal.cashTotal + ' 送出鎖單')
+          : ('確認 ' + fmtMin(deal.startMin) + ' 到場，立即接單解鎖');
+
+        return (
+          '<div class="sheet-backdrop" data-action="' + closeAct + '">' +
+            '<div class="sheet-panel" data-stop="true">' +
+              '<div class="sheet-handle"></div>' +
+              '<div class="receipt-hero">' +
+                '<div class="receipt-hero-icon">' + ICONS.shieldClock + '</div>' +
+                '<div>' +
+                  '<div style="font-size:16.5px;font-weight:900;color:var(--text-main);">' + titleText + '</div>' +
+                  '<div style="font-size:12px;color:var(--text-sub);margin-top:2px;">' + subText + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="receipt-grid">' +
+                '<div class="receipt-cell"><div class="receipt-cell-label">到場時間（起算）</div><div class="receipt-cell-val">' + fmtMin(deal.startMin) + '</div></div>' +
+                '<div class="receipt-cell"><div class="receipt-cell-label">結束時間</div><div class="receipt-cell-val">' + fmtMin(deal.endMin) + '</div></div>' +
+                '<div class="receipt-cell"><div class="receipt-cell-label">計費時數</div><div class="receipt-cell-val">' + fmtDurationLabel(deal.baseMins) + '</div></div>' +
+                '<div class="receipt-cell"><div class="receipt-cell-label">合意時薪（原價 $' + prov.rate + '）</div><div class="receipt-cell-val">$' + deal.agreedRate + ' / hr</div></div>' +
+              '</div>' +
+              '<div class="receipt-total-box">' +
+                '<div><div style="font-size:12px;font-weight:900;color:var(--text-main);">' + totalLabel + '</div><div style="font-size:11px;color:var(--text-sub);">幫手：' + prov.name + '</div></div>' +
+                '<div class="receipt-total-amt">NT$ ' + deal.cashTotal + '</div>' +
+              '</div>' +
+              '<div class="receipt-notice">遊戲規則提醒：約定 ' + fmtMin(deal.startMin) + ' 到場起算。若現場需提前開始或延長，須由雙方於系統點擊「+30 分延時」確認後才計費，不接受口頭臨時加價。</div>' +
+              '<div class="receipt-disclaimer">本平台為資訊媒合角色，雙方於服務前應確認防災須知與個人意外險保障。</div>' +
+              '<div style="display:flex;flex-direction:column;gap:8px;">' +
+                '<button type="button" class="btn-primary" data-action="' + submitAct + '">' + btnText + '</button>' +
+                '<button type="button" class="btn-secondary" data-action="' + closeAct + '">返回重新調整</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderSosSheet(closeAct) {
+        var isElder = state.mode === 'eldercare';
+        var draft = state.drafts[state.mode];
+        return (
+          '<div class="sheet-backdrop" data-action="' + closeAct + '">' +
+            '<div class="sheet-panel" data-stop="true">' +
+              '<div class="sheet-handle"></div>' +
+              '<div style="display:flex;align-items:center;gap:8px;color:#DC2626;font-size:17px;font-weight:900;margin-bottom:6px;">' +
+                ICONS.sos + '<span>緊急狀況處置與 119 救援</span>' +
+              '</div>' +
+              '<div style="font-size:12.5px;color:#475569;line-height:1.5;margin-bottom:12px;">' +
+                '系統已記錄您當前的定位與時間戳。如遇身體不適、意外跌倒或突發危機，請立即撥打下方緊急電話：' +
+              '</div>' +
+              '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">' +
+                '<button type="button" class="btn-primary" style="background:#DC2626;" data-action="triggerSosCall" data-target="119">' + ICONS.sos + ' 立即撥打 119 救護車（傳送定位與防災卡）</button>' +
+                '<button type="button" class="btn-secondary" data-action="triggerSosCall" data-target="family">' + ICONS.shield + ' 緊急通知家屬：' + (isElder ? draft.contact : '主要監護人 0912-***-678') + '</button>' +
+                '<button type="button" class="btn-secondary" data-action="triggerSosCall" data-target="support">聯繫 24H 安全中心（留存錄音/紛爭紀錄）</button>' +
+              '</div>' +
+              '<button type="button" class="btn-secondary" data-action="' + closeAct + '">關閉緊急面板</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderSupplierModal() {
+        if (!state.supModal) return '';
+        var list = PROVIDERS[state.mode];
+        var supId = state.supplierViewId[state.mode];
+        var activeSup = list.find(function (p) { return p.id === supId; }) || list[0];
+        var deal = state.bookedDeal || getSelectedDealDraft(activeSup);
+        if (state.supModal === 'CONFIRM_SUPPLIER') {
+          return renderConsensusSheet('supplier', deal, activeSup);
+        }
+        if (state.supModal === 'SOS_DRAWER') {
+          return renderSosSheet('closeSupModal');
+        }
         return '';
       }
 
@@ -2169,13 +2926,17 @@
           );
         }).join('');
 
+        var headerRightHtml = (state.orderStatus === 'ACTIVE' && isTargetSup)
+          ? '<div style="display:flex;align-items:center;gap:6px;"><span class="context-badge">' + ICONS.shield + ' 0% 抽成</span><button type="button" class="sos-btn" data-action="openSosDrawer" data-side="supplier">' + ICONS.sos + ' SOS</button></div>'
+          : '<span class="context-badge">' + ICONS.shield + ' 0% 抽成</span>';
+
         var headerHtml =
           '<header class="app-header">' +
             '<div class="hub-header-title">' +
               '<strong>幫手接單通</strong>' +
               '<span>' + (isElder ? '銀髮照服／陪診夥伴端' : '親子保母／陪玩夥伴端') + '</span>' +
             '</div>' +
-            '<span class="context-badge">' + ICONS.shield + ' 0% 抽成</span>' +
+            headerRightHtml +
           '</header>' +
           '<div class="sup-switcher">' + pillsHtml + '</div>';
 
@@ -2194,64 +2955,157 @@
         var reqStart = draft.startMin;
         var reqEnd = draft.startMin + draft.durationMin;
         var fishingMatch = evaluateTimeFishing(reqStart, reqEnd, supSlot.startMin, supSlot.endMin, draft.flexFishing);
+        var deal = state.bookedDeal && state.bookedDeal.providerId === activeSup.id
+          ? state.bookedDeal
+          : getSelectedDealDraft(activeSup);
 
         if (state.orderStatus === 'WAIT_ACCEPT' && isTargetSup) {
+          var bidRate = deal.agreedRate;
+          var baseRate = activeSup.rate;
+          var rateDiff = bidRate - baseRate;
+          var cardClass = rateDiff > 0 ? 'sup-card-gold' : (rateDiff < 0 ? 'sup-card-low' : 'sup-card-standard');
+          var bonusTotal = Math.round((rateDiff * deal.baseMins) / 60);
+          var rateBadgeHtml = rateDiff > 0
+            ? '<span class="badge-gold">' + ICONS.bolt + ' 家屬加碼 +$' + rateDiff + '/hr（本單多賺 +$' + bonusTotal + '）</span>'
+            : (rateDiff < 0
+              ? '<span class="badge-slate">低於原價 -$' + Math.abs(rateDiff) + '/hr（原價 $' + baseRate + '）</span>'
+              : '<span class="badge-emerald">符合您的原價 $' + baseRate + '/hr</span>');
+
+          var isCounterPending = state.counterOffer && state.counterOffer.status === 'PENDING' && state.counterOffer.providerId === activeSup.id;
+
           bodyHtml =
-            '<div class="card" style="background:#FFFBEB;border:2px solid #F59E0B;">' +
+            '<div class="card ' + cardClass + '">' +
               '<div class="card-head">' +
-                '<div class="card-title" style="color:#92400E;">新急單通知！等待您應答</div>' +
+                '<div class="card-title">新急單通知！等待您應答</div>' +
                 '<button type="button" class="verify-chip-btn buyer-chip" data-action="openVerifyBuyer">' + ICONS.shield + ' 家屬實名已驗 3/3 ▾</button>' +
               '</div>' +
               '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' +
-                '<span class="pill-badge warn">家屬需求 ' + fmtMin(reqStart) + '–' + fmtMin(reqEnd) + '</span>' +
-                '<span class="pill-badge">' + (draft.flexFishing ? '可接受 ±1h 彈性' : '精準時段') + '</span>' +
+                rateBadgeHtml +
+                '<span class="pill-badge">約定到場 ' + fmtMin(deal.startMin) + '–' + fmtMin(deal.endMin) + ' (' + fmtDurationLabel(deal.baseMins) + ')</span>' +
               '</div>' +
               renderMicroTimeline(reqStart, reqEnd, supSlot.startMin, supSlot.endMin, fishingMatch.type || 'exact') +
-              '<div style="font-size:14px;line-height:1.6;color:#1E293B;">' +
+              '<div style="font-size:13.5px;line-height:1.6;color:#1E293B;">' +
                 '<div><b>照顧對象：</b>' + (isElder ? '銀髮長輩（需陪診／協助）' : (draft.ageGroup === 'UNDER2' ? '未滿 2 歲幼兒' : '2 歲以上幼童')) + '</div>' +
                 '<div><b>預估位置：</b>台中北屯區（距您 ' + activeSup.dist + '）</div>' +
                 '<div><b>敏感個資：</b><span style="color:#B45309;font-weight:700;">接單前依個資法隱藏，接單後解鎖</span></div>' +
-                '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #FCD34D;font-weight:900;color:var(--primary);">時薪 $' + activeSup.rate + '/hr（尾款現場直付・0% 抽成）</div>' +
+                '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #CBD5E1;display:flex;justify-content:space-between;align-items:center;" class="tabular">' +
+                  '<span style="font-weight:800;">時薪 $' + bidRate + '/hr</span>' +
+                  '<span style="font-size:16px;font-weight:900;color:var(--primary);">實拿 NT$ ' + deal.cashTotal + '</span>' +
+                '</div>' +
               '</div>' +
             '</div>' +
-            '<div class="card">' +
-              '<div style="font-size:13px;color:var(--text-sub);line-height:1.5;">真承攬保障：若目前不方便可隨時婉拒，系統自動轉推下一位且 <b>0 罰款、0 扣薪</b>。</div>' +
-            '</div>';
+            (isCounterPending
+              ? '<div class="card" style="background:#FFFBEB;border-color:#F59E0B;"><div style="font-size:13px;font-weight:900;color:#92400E;">已送出「維持原價 $' + baseRate + '/hr」回覆！</div><div style="font-size:12px;color:#78350F;margin-top:3px;">左側家屬手機已收到您的回覆，請在家屬端點擊「同意原價並鎖單」。</div></div>'
+              : '<div class="card"><div style="font-size:12.5px;color:var(--text-sub);line-height:1.5;">真承攬保障：若預算或時段不合意可選擇回覆維持原價或婉拒，系統 <b>0 罰款、0 扣薪</b>。</div></div>');
 
-          footerHtml =
-            '<div class="sticky-footer" style="display:flex;flex-direction:column;gap:8px;">' +
-              '<button type="button" class="btn-primary" data-action="supplierAccept">以 ' + fmtMin(supSlot.startMin) + '–' + fmtMin(supSlot.endMin) + ' 立即接單（解鎖）</button>' +
-              '<button type="button" class="btn-secondary" data-action="supplierDecline">本次不方便・婉拒（0 罰款）</button>' +
-            '</div>';
+          if (isCounterPending) {
+            footerHtml =
+              '<div class="sticky-footer" style="display:flex;flex-direction:column;gap:8px;">' +
+                '<button type="button" class="btn-secondary" data-action="supplierDecline">取消等待・先婉拒（0 罰款）</button>' +
+              '</div>';
+          } else if (rateDiff < 0) {
+            footerHtml =
+              '<div class="sticky-footer" style="display:flex;flex-direction:column;gap:7px;">' +
+                '<button type="button" class="btn-dark" data-action="supplierCounterOriginal">回覆維持原價 $' + baseRate + '/hr（總額 $' + Math.round((baseRate * deal.baseMins) / 60) + '）</button>' +
+                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+                  '<button type="button" class="btn-primary" style="min-height:42px;font-size:13px;" data-action="openSupConfirm">接受 $' + bidRate + ' 接單</button>' +
+                  '<button type="button" class="btn-secondary" style="min-height:42px;font-size:13px;" data-action="supplierDecline">婉拒（0 罰款）</button>' +
+                '</div>' +
+              '</div>';
+          } else {
+            footerHtml =
+              '<div class="sticky-footer" style="display:flex;flex-direction:column;gap:8px;">' +
+                '<button type="button" class="btn-primary" data-action="openSupConfirm">' +
+                  (rateDiff > 0 ? '優先以 $' + bidRate + '/hr 接單（實拿 $' + deal.cashTotal + '）' : '以 ' + fmtMin(deal.startMin) + ' 到場確認接單（解鎖）') +
+                '</button>' +
+                '<button type="button" class="btn-secondary" data-action="supplierDecline">本次不方便・婉拒（0 罰款）</button>' +
+              '</div>';
+          }
         } else if (state.orderStatus === 'ACTIVE' && isTargetSup) {
-          var nextBtnText = state.timelineStage < 2
-            ? '回報：已開始陪同／服務進行中'
-            : '完成服務・結案打卡（現場已收款）';
+          var totalSupMins = deal.baseMins + (deal.overtimeMin || 0);
+          var arrivalSectionHtml = '';
+          if (state.arrivalState === 'EN_ROUTE') {
+            arrivalSectionHtml =
+              '<div class="card" style="border:2px solid var(--primary);background:#FFFFFF;">' +
+                '<div class="card-head"><div class="card-title">抵達現場請向右滑動簽到</div><span class="pill-badge">' + (isElder ? '銀髮雙軌驗證' : '親子 PIN 驗證') + '</span></div>' +
+                '<div style="font-size:12.5px;color:var(--text-sub);margin-bottom:10px;line-height:1.45;">必須滑到底（90% 以上）才算到場並鎖定服務起算時間戳；半途放開會自動彈回防誤觸。</div>' +
+                '<div class="slide-track" data-slide-arrive="true">' +
+                  '<div class="slide-fill"></div>' +
+                  '<div class="slide-label">向右滑動確認已抵達現場</div>' +
+                  '<div class="slide-thumb">' + ICONS.arrowRight + '</div>' +
+                '</div>' +
+                '<button type="button" class="btn-secondary" style="margin-top:8px;min-height:36px;font-size:11.5px;" data-action="quickSlideArrive">輔助測試：點擊模擬滑動到場 →</button>' +
+              '</div>';
+            footerHtml = '';
+          } else if (state.arrivalState === 'SLID_ARRIVED') {
+            if (!isElder) {
+              arrivalSectionHtml =
+                '<div class="card" style="border:2px solid var(--primary);background:var(--primary-tint);">' +
+                  '<div class="card-head"><div class="card-title">已滑動到場・輸入家長 4 碼 PIN</div><span class="pill-badge">親子現場驗核</span></div>' +
+                  '<div style="font-size:12.5px;color:var(--text-sub);line-height:1.45;">請向現場家長詢問左側手機顯示的 4 碼安全密碼並輸入驗證開工：</div>' +
+                  '<div class="pin-input-row">' +
+                    '<input type="tel" maxlength="4" inputmode="numeric" class="pin-input" id="sup-pin-input" placeholder="輸入 4 碼" value="' + (state.arrivalEvidence.pinInput || '') + '">' +
+                    '<button type="button" class="btn-primary" style="width:auto;min-height:44px;padding:0 14px;" data-action="submitArrivalPin">驗證開工</button>' +
+                  '</div>' +
+                  '<button type="button" class="btn-secondary" style="margin-top:8px;min-height:36px;font-size:11.5px;" data-action="demoAutoFillPin">展示捷徑：自動帶入 ' + state.arrivalEvidence.pinCode + ' 驗證 →</button>' +
+                '</div>';
+              footerHtml = '';
+            } else {
+              arrivalSectionHtml =
+                '<div class="card" style="border:2px solid var(--primary);background:var(--primary-tint);">' +
+                  '<div class="card-head"><div class="card-title">銀髮到場雙軌存證（免長輩操作）</div><span class="pill-badge">GPS ' + state.arrivalEvidence.gpsDistM + 'm 通過</span></div>' +
+                  '<div style="font-size:12.5px;color:var(--text-sub);line-height:1.45;margin-bottom:8px;">GPS 已鎖定於住家 200 公尺圍欄內（' + state.arrivalEvidence.gpsDistM + 'm）。請拍門牌或環境照存證（<b>嚴禁拍攝長輩臉部</b>），家屬手機已收到推播。</div>' +
+                  (state.arrivalEvidence.photoTaken
+                    ? '<div class="photo-stub">' + ICONS.camera + '<span>已完成門牌／客廳環境即拍存證（已加密傳送家屬）</span></div>'
+                    : '<button type="button" class="btn-primary" style="min-height:42px;margin-bottom:8px;" data-action="takeDoorPhoto">' + ICONS.camera + ' 拍攝門牌／環境即拍存證</button>') +
+                  '<button type="button" class="btn-secondary" style="min-height:40px;font-size:12px;" data-action="simulateElderTimeout">模擬家屬開會 10m 未回應（自動依存證起算）</button>' +
+                '</div>';
+              footerHtml = '';
+            }
+          } else {
+            // VERIFIED_ACTIVE
+            arrivalSectionHtml =
+              '<div class="card">' +
+                '<div class="card-head"><div class="card-title">現場計費進度 · 同步家屬時間軸</div><span class="pill-badge">已鎖定開工</span></div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;" class="tabular">' +
+                  '<span>合意時段 <b>' + fmtMin(deal.startMin) + '–' + fmtMin(deal.endMin) + '</b> (' + fmtDurationLabel(totalSupMins) + ')</span>' +
+                  '<b style="color:var(--primary);font-size:15px;">NT$ ' + deal.cashTotal + '</b>' +
+                '</div>' +
+                '<button type="button" class="overtime-btn" style="width:100%;" data-action="addOvertime">' + ICONS.clockPlus + '<span>雙向加購 +30 分延時（+$' + Math.round(deal.agreedRate * 0.5) + '）</span></button>' +
+              '</div>';
+
+            if (state.receiptState === 'SUP_CONFIRMED') {
+              footerHtml =
+                '<div class="sticky-footer">' +
+                  '<div style="text-align:center;font-size:12.5px;font-weight:800;color:#065F46;">已打卡並確認收現 NT$ ' + deal.cashTotal + '，請左側家屬端點選確認結案！</div>' +
+                '</div>';
+            } else {
+              var nextBtnText = state.timelineStage < 2
+                ? '回報：已開始陪同／服務進行中'
+                : '服務完成・確認已收現 NT$ ' + deal.cashTotal;
+              footerHtml =
+                '<div class="sticky-footer">' +
+                  '<button type="button" class="btn-primary" data-action="supplierStepProgress">' + nextBtnText + '</button>' +
+                '</div>';
+            }
+          }
 
           bodyHtml =
             '<div class="card tint">' +
-              '<div class="card-head"><div class="card-title">已接單・安全履約中</div><span class="pill-badge">' + fmtMin(supSlot.startMin) + '–' + fmtMin(supSlot.endMin) + '</span></div>' +
-              '<div style="font-size:14px;line-height:1.65;color:var(--text-main);">' +
+              '<div class="card-head"><div class="card-title">已接單・解鎖完整防災卡</div><span class="pill-badge">' + fmtMin(deal.startMin) + '–' + fmtMin(deal.endMin) + '</span></div>' +
+              '<div style="font-size:13.5px;line-height:1.6;color:var(--text-main);">' +
                 '<div><b>服務對象：</b>' + draft.nickname + '</div>' +
                 '<div><b>服務地點：</b>' + (isElder ? draft.hospital + ' / 住家會合' : draft.address) + '</div>' +
                 '<div><b>照護備註：</b>' + (isElder ? draft.notes : draft.allergies) + '</div>' +
                 (isElder ? '<div><b>C9 緊急聯絡：</b>' + draft.contact + '</div>' : '') +
               '</div>' +
             '</div>' +
-            '<div class="card">' +
-              '<div class="card-head"><div class="card-title">同步更新家屬時間軸</div><span class="pill-badge">步驟 ' + (state.timelineStage + 1) + ' / 4</span></div>' +
-              '<div style="font-size:13px;color:var(--text-sub);line-height:1.5;">每次點擊下方打卡按鈕，左側家屬端的 Honor Care 時間軸與 LINE 安心實況卡都會即時同步！</div>' +
-            '</div>';
-
-          footerHtml =
-            '<div class="sticky-footer">' +
-              '<button type="button" class="btn-primary" data-action="supplierStepProgress">' + nextBtnText + '</button>' +
-            '</div>';
+            arrivalSectionHtml;
         } else if (state.orderStatus === 'COMPLETED' && isTargetSup) {
           bodyHtml =
             '<div class="card tint">' +
-              '<div class="card-head"><div class="card-title">本單已安全結案</div><span class="pill-badge">24h 個資遮罩已啟動</span></div>' +
-              '<div style="font-size:14px;color:var(--text-sub);line-height:1.55;">已確認現場直付結清時薪 <b>$' + activeSup.rate + '/hr</b>（平台 0% 抽成）。滿 24 小時後系統將自動永久遮罩家屬地址與醫療紀錄。</div>' +
+              '<div class="card-head"><div class="card-title">本單已雙向結案</div><span class="pill-badge">24h 個資遮罩已啟動</span></div>' +
+              '<div style="font-size:14px;color:var(--text-sub);line-height:1.55;">雙方已確認現場直付結清總額 <b>NT$ ' + deal.cashTotal + '</b>（時薪 $' + deal.agreedRate + '/hr・平台 0% 抽成）。滿 24 小時後系統將自動永久遮罩家屬地址與醫療紀錄。</div>' +
             '</div>';
 
           footerHtml =
@@ -2293,7 +3147,7 @@
 
             '<div class="card">' +
               '<div class="card-head"><div class="card-title">雙向實名審核保障</div><span class="pill-badge">防放鳥</span></div>' +
-              '<div style="font-size:12.5px;color:var(--text-sub);line-height:1.5;">家屬端均已通過手機 OTP、LINE 實名與緊急聯絡核對；左側按下「立即鎖單」後，這裡會瞬間跳出急單通知。</div>' +
+              '<div style="font-size:12.5px;color:var(--text-sub);line-height:1.5;">家屬端均已通過手機 OTP、LINE 實名與緊急聯絡核對；左側確認送單後，這裡會瞬間跳出急單與出價明細。</div>' +
             '</div>';
 
           footerHtml =
@@ -2304,7 +3158,7 @@
             '</div>';
         }
 
-        return headerHtml + '<div class="scroll-body supplier-scroll-body">' + bodyHtml + '</div>' + footerHtml;
+        return headerHtml + '<div class="scroll-body supplier-scroll-body">' + bodyHtml + '</div>' + footerHtml + renderSupplierModal();
       }
 
       function render() {
@@ -2313,7 +3167,7 @@
         syncSimButtons();
 
         var buyerRouteKey = state.screen + ':' + state.mode + ':' + state.step;
-        var supRouteKey = state.mode + ':' + state.orderStatus + ':' + state.supplierViewId[state.mode];
+        var supRouteKey = state.mode + ':' + state.orderStatus + ':' + state.supplierViewId[state.mode] + ':' + state.arrivalState + ':' + state.receiptState;
 
         var prevBuyerScroll = appMount.querySelector('.scroll-body');
         var savedBuyerScrollTop = (buyerRouteKey === lastBuyerRouteKey && prevBuyerScroll) ? prevBuyerScroll.scrollTop : 0;
@@ -2525,6 +3379,75 @@
             render();
             break;
 
+          case 'setSlotChoice': {
+            e.stopPropagation();
+            var scId = actEl.getAttribute('data-id');
+            state.slotChoice[scId] = actEl.getAttribute('data-choice');
+            render();
+            break;
+          }
+
+          case 'stepBid': {
+            e.stopPropagation();
+            var sbId = actEl.getAttribute('data-id');
+            var delta = Number(actEl.getAttribute('data-delta'));
+            var sbProv = PROVIDERS[state.mode].find(function (p) { return p.id === sbId; });
+            if (!sbProv) break;
+            var cur = getProviderBidRate(sbProv);
+            var fl = getFloorRate(sbProv.rate);
+            var nextRate = Math.max(fl, Math.min(sbProv.rate + 300, cur + delta));
+            state.bidRateByProv[sbId] = nextRate;
+            render();
+            break;
+          }
+
+          case 'setBidPreset': {
+            e.stopPropagation();
+            var bpId = actEl.getAttribute('data-id');
+            state.bidRateByProv[bpId] = Number(actEl.getAttribute('data-rate'));
+            render();
+            break;
+          }
+
+          case 'openBuyerConfirm':
+            state.modal = 'CONFIRM_BUYER';
+            render();
+            break;
+
+          case 'confirmLockFinal': {
+            var lockProv = PROVIDERS[state.mode].find(function (p) { return p.id === state.selectedProviderId[state.mode]; }) || PROVIDERS[state.mode][0];
+            var dealDraft = getSelectedDealDraft(lockProv);
+            state.modal = null;
+            state.step = 3;
+            state.orderStatus = 'WAIT_ACCEPT';
+            state.timelineStage = 0;
+            state.arrivalState = 'EN_ROUTE';
+            state.receiptState = 'NONE';
+            state.counterOffer = null;
+            state.arrivalEvidence = {
+              gpsDistM: 42,
+              photoTaken: false,
+              pinCode: '4829',
+              pinInput: '',
+              verifiedBy: null,
+              arrivedAtStr: null
+            };
+            state.bookedDeal = {
+              providerId: lockProv.id,
+              startMin: dealDraft.startMin,
+              endMin: dealDraft.endMin,
+              baseMins: dealDraft.baseMins,
+              overtimeMin: 0,
+              agreedRate: dealDraft.agreedRate,
+              cashTotal: dealDraft.cashTotal,
+              mode: state.mode
+            };
+            state.supplierViewId[state.mode] = lockProv.id;
+            state.playingAudioId = null;
+            showToast('已送出共識鎖單！右側幫手端已收到時段與出價通知');
+            break;
+          }
+
           case 'toggleVoice': {
             e.stopPropagation();
             var pid = actEl.getAttribute('data-id');
@@ -2532,15 +3455,6 @@
             render();
             break;
           }
-
-          case 'confirmLock':
-            state.step = 3;
-            state.orderStatus = 'WAIT_ACCEPT';
-            state.timelineStage = 0;
-            state.supplierViewId[state.mode] = state.selectedProviderId[state.mode];
-            state.playingAudioId = null;
-            showToast('已送出鎖單！右側供給方手機已收到急單通知');
-            break;
 
           case 'switchSupProvider':
             state.supplierViewId[state.mode] = actEl.getAttribute('data-id');
@@ -2554,32 +3468,174 @@
             break;
           }
 
-          case 'supplierAccept':
+          case 'openSupConfirm':
+            state.supModal = 'CONFIRM_SUPPLIER';
+            render();
+            break;
+
+          case 'closeSupModal':
+            state.supModal = null;
+            render();
+            break;
+
+          case 'supplierAcceptFinal':
+            state.supModal = null;
             state.orderStatus = 'ACTIVE';
             state.timelineStage = 1;
-            showToast('供給方已接單！左側家屬端時間軸已同步解鎖');
+            state.arrivalState = 'EN_ROUTE';
+            state.receiptState = 'NONE';
+            showToast('幫手已確認時段與金額！請在右側抵達後「滑動確認到場」');
+            break;
+
+          case 'supplierCounterOriginal': {
+            var cProv = PROVIDERS[state.mode].find(function (p) { return p.id === state.selectedProviderId[state.mode]; }) || PROVIDERS[state.mode][0];
+            state.counterOffer = {
+              providerId: cProv.id,
+              originalRate: cProv.rate,
+              buyerBidRate: state.bookedDeal ? state.bookedDeal.agreedRate : cProv.rate,
+              status: 'PENDING'
+            };
+            showToast('已回覆希望維持原價 $' + cProv.rate + '/hr！等待左側家屬 1 鍵同意');
+            break;
+          }
+
+          case 'acceptCounterOffer': {
+            if (state.counterOffer && state.bookedDeal) {
+              state.bookedDeal.agreedRate = state.counterOffer.originalRate;
+              state.bookedDeal.cashTotal = Math.round((state.bookedDeal.agreedRate * (state.bookedDeal.baseMins + state.bookedDeal.overtimeMin)) / 60);
+              state.bidRateByProv[state.bookedDeal.providerId] = state.counterOffer.originalRate;
+              state.counterOffer.status = 'ACCEPTED';
+              showToast('家屬已同意維持原價 $' + state.bookedDeal.agreedRate + '/hr！右側幫手可立即接單');
+            }
+            break;
+          }
+
+          case 'backStep2FromWait':
+            state.orderStatus = 'NONE';
+            state.counterOffer = null;
+            state.bookedDeal = null;
+            state.step = 2;
+            render();
             break;
 
           case 'supplierDecline':
+            state.supModal = null;
             state.orderStatus = 'NONE';
+            state.counterOffer = null;
+            state.bookedDeal = null;
             state.step = 2;
             state.timelineStage = 0;
             showToast('供給方已婉拒（0 罰款），家屬端已返回挑選其他幫手');
             break;
+
+          case 'quickSlideArrive':
+            completeSlideArrive();
+            break;
+
+          case 'demoAutoFillPin':
+            state.arrivalEvidence.pinInput = state.arrivalEvidence.pinCode;
+            state.arrivalState = 'VERIFIED_ACTIVE';
+            state.arrivalEvidence.verifiedBy = 'PIN_CODE';
+            state.timelineStage = 2;
+            showToast('4 碼 PIN 驗證通過！已鎖定開工並開始計費');
+            break;
+
+          case 'submitArrivalPin': {
+            var inputEl = document.getElementById('sup-pin-input');
+            var val = inputEl ? inputEl.value.trim() : (state.arrivalEvidence.pinInput || '').trim();
+            state.arrivalEvidence.pinInput = val;
+            if (val === state.arrivalEvidence.pinCode) {
+              state.arrivalState = 'VERIFIED_ACTIVE';
+              state.arrivalEvidence.verifiedBy = 'PIN_CODE';
+              state.timelineStage = 2;
+              showToast('4 碼 PIN 核對成功！正式開始履約計時');
+            } else {
+              showToast('密碼不符，請核對左側家長手機顯示的 4 碼（4829）');
+            }
+            break;
+          }
+
+          case 'confirmArrivalPinBuyer':
+            state.arrivalState = 'VERIFIED_ACTIVE';
+            state.arrivalEvidence.verifiedBy = 'PARENT_CONFIRM';
+            state.timelineStage = 2;
+            showToast('家長已當面確認到場！正式開始履約計時');
+            break;
+
+          case 'takeDoorPhoto':
+            state.arrivalEvidence.photoTaken = true;
+            showToast('已拍攝門牌／環境存證（無臉部個資），通知已推播至遠端家屬');
+            break;
+
+          case 'confirmArrivalElderBuyer':
+            state.arrivalState = 'VERIFIED_ACTIVE';
+            state.arrivalEvidence.verifiedBy = 'ELDER_FAMILY_CONFIRM';
+            state.timelineStage = 2;
+            showToast('遠端家屬已確認到場！幫手已鎖定開工計費');
+            break;
+
+          case 'simulateElderTimeout':
+            state.arrivalState = 'VERIFIED_ACTIVE';
+            state.arrivalEvidence.verifiedBy = 'TIMEOUT_AUTO';
+            state.timelineStage = 2;
+            showToast('家屬 10 分鐘未回應：系統已依 GPS＋環境存證自動起算保護雙方權益');
+            break;
+
+          case 'addOvertime': {
+            if (state.bookedDeal) {
+              state.bookedDeal.overtimeMin = (state.bookedDeal.overtimeMin || 0) + 30;
+              state.bookedDeal.endMin += 30;
+              var allMins = state.bookedDeal.baseMins + state.bookedDeal.overtimeMin;
+              state.bookedDeal.cashTotal = Math.round((state.bookedDeal.agreedRate * allMins) / 60);
+              showToast('雙向確認加購 +30 分延時！總額即時更新為 NT$ ' + state.bookedDeal.cashTotal);
+            }
+            break;
+          }
 
           case 'supplierStepProgress':
             if (state.timelineStage < 2) {
               state.timelineStage = 2;
               showToast('已回報服務進行中，家屬端時間軸已更新');
             } else {
-              state.timelineStage = 3;
-              state.orderStatus = 'COMPLETED';
-              showToast('結案打卡完成！已啟動 24h 個資遮罩倒數');
+              state.receiptState = 'SUP_CONFIRMED';
+              showToast('幫手已打卡確認收現！請左側家屬端點擊確認結案');
             }
             break;
 
+          case 'buyerConfirmPaid':
+            state.receiptState = 'BOTH_CONFIRMED';
+            state.timelineStage = 3;
+            state.orderStatus = 'COMPLETED';
+            showToast('雙方已確認現場現金付訖結案！24h 個資遮罩倒數已啟動');
+            break;
+
+          case 'openSosDrawer':
+            if (actEl.getAttribute('data-side') === 'supplier') {
+              state.supModal = 'SOS_DRAWER';
+            } else {
+              state.modal = 'SOS_DRAWER';
+            }
+            render();
+            break;
+
+          case 'triggerSosCall': {
+            var tgt = actEl.getAttribute('data-target');
+            state.modal = null;
+            state.supModal = null;
+            var sosMsg = tgt === '119'
+              ? '模擬緊急撥號 119：已備妥《防災護照》與即時位置給救護端'
+              : (tgt === 'family' ? '已撥打並推送緊急警告簡訊給指定聯絡人' : '已接通 24H 安全中心並保存時間戳存證');
+            showToast(sosMsg);
+            break;
+          }
+
           case 'supplierResetReady':
+            state.supModal = null;
             state.orderStatus = 'NONE';
+            state.bookedDeal = null;
+            state.counterOffer = null;
+            state.arrivalState = 'EN_ROUTE';
+            state.receiptState = 'NONE';
             state.screen = 'HUB';
             state.step = 1;
             state.timelineStage = 1;
@@ -2588,9 +3644,14 @@
 
           case 'forceBackHub':
             state.modal = null;
+            state.supModal = null;
             state.screen = 'HUB';
             state.step = 1;
             state.orderStatus = 'NONE';
+            state.bookedDeal = null;
+            state.counterOffer = null;
+            state.arrivalState = 'EN_ROUTE';
+            state.receiptState = 'NONE';
             state.timelineStage = 1;
             state.playingAudioId = null;
             render();
@@ -2637,11 +3698,79 @@
       });
 
       document.addEventListener('input', function (e) {
+        if (e.target.id === 'sup-pin-input') {
+          state.arrivalEvidence.pinInput = e.target.value;
+          return;
+        }
         var f = e.target.getAttribute('data-field');
         if (!f || e.target.type === 'checkbox') return;
         state.drafts[state.mode][f] = e.target.value;
         state.dirty[state.mode] = true;
       });
+
+      function completeSlideArrive() {
+        var deal = state.bookedDeal;
+        var arrivedStr = deal ? fmtMin(deal.startMin) : '10:00';
+        state.arrivalState = 'SLID_ARRIVED';
+        state.arrivalEvidence.arrivedAtStr = arrivedStr;
+        showToast(
+          state.mode === 'eldercare'
+            ? '已滑動抵達！請拍照門牌存證並由遠端家屬 1 鍵確認開工'
+            : '已滑動抵達！請向家長索取 4 碼 PIN（4829）驗證開工'
+        );
+      }
+
+      // Slide-to-Arrive Pointer Events（支援滑鼠＋觸控，未達 90% 彈回）
+      var activeSlide = null;
+      document.addEventListener('pointerdown', function (e) {
+        var thumb = e.target.closest('.slide-thumb');
+        if (!thumb) return;
+        var track = thumb.closest('[data-slide-arrive]');
+        if (!track) return;
+        var fill = track.querySelector('.slide-fill');
+        var maxDist = Math.max(10, track.clientWidth - thumb.offsetWidth - 6);
+        thumb.classList.remove('animating');
+        if (fill) fill.classList.remove('animating');
+        if (thumb.setPointerCapture) {
+          try { thumb.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        activeSlide = {
+          track: track,
+          thumb: thumb,
+          fill: fill,
+          startX: e.clientX,
+          maxDist: maxDist,
+          ratio: 0
+        };
+      });
+
+      document.addEventListener('pointermove', function (e) {
+        if (!activeSlide) return;
+        var dx = Math.max(0, Math.min(activeSlide.maxDist, e.clientX - activeSlide.startX));
+        activeSlide.ratio = dx / activeSlide.maxDist;
+        activeSlide.thumb.style.left = (3 + dx) + 'px';
+        if (activeSlide.fill) {
+          activeSlide.fill.style.width = (52 + dx) + 'px';
+        }
+      });
+
+      function endSlideDrag() {
+        if (!activeSlide) return;
+        var s = activeSlide;
+        activeSlide = null;
+        if (s.ratio >= 0.9) {
+          s.thumb.style.left = (3 + s.maxDist) + 'px';
+          if (s.fill) s.fill.style.width = '100%';
+          completeSlideArrive();
+        } else {
+          s.thumb.classList.add('animating');
+          if (s.fill) s.fill.classList.add('animating');
+          s.thumb.style.left = '3px';
+          if (s.fill) s.fill.style.width = '54px';
+        }
+      }
+      document.addEventListener('pointerup', endSlideDrag);
+      document.addEventListener('pointercancel', endSlideDrag);
 
       // 支援 ?mode=elder / ?mode=child URL 參數直達
       var params = new URLSearchParams(window.location.search);
