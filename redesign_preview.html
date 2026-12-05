@@ -696,6 +696,177 @@
       flex-shrink: 0;
     }
 
+    /* 雙向身分審核徽章與抽屜清單 */
+    .verify-bar-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      border: 1px solid #A7F3D0;
+      background: #ECFDF5;
+      color: #065F46;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .verify-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      min-height: 34px;
+      border-radius: 999px;
+      border: 1px solid #A7F3D0;
+      background: #ECFDF5;
+      color: #065F46;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .verify-chip-btn.buyer-chip {
+      border-color: #BAE6FD;
+      background: #F0F9FF;
+      color: #0369A1;
+    }
+    .verify-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+    .verify-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-soft);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .verify-row-icon {
+      color: #059669;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* 時間釣魚選擇器與微時間軸 */
+    .time-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .time-scroll::-webkit-scrollbar { display: none; }
+    .time-pill {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      scroll-snap-align: start;
+      flex-shrink: 0;
+    }
+    .time-pill.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .duration-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .fishing-box {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .fishing-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .fishing-pill.exact { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+    .fishing-pill.earlier { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+    .fishing-pill.later { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+    .fishing-pill.partial { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+
+    .micro-tl-wrap {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+    .micro-tl-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748B;
+      margin-bottom: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .micro-tl-track {
+      position: relative;
+      height: 22px;
+      background: #E2E8F0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .micro-tl-req {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      border: 1.5px dashed #475569;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.55);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .micro-tl-sup {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      border-radius: 5px;
+      z-index: 1;
+    }
+    .micro-tl-sup.exact { background: #10B981; }
+    .micro-tl-sup.earlier { background: #F59E0B; }
+    .micro-tl-sup.later { background: #3B82F6; }
+    .micro-tl-sup.partial { background: #64748B; }
+    .micro-tl-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748B;
+      margin-top: 5px;
+    }
+
     /* Papa 溫暖陪伴卡片 + UrbanSitter 語音自介 */
     .provider-card {
       background: var(--surface);
@@ -1165,7 +1336,13 @@
             tags: ['熟悉中國醫看診動線', '可協助移位擦澡', '台語流利'],
             needCaregiver: true,
             voiceSec: 15,
-            voiceText: '「您好，我是北屯資深照服員陳淑惠，協助長輩移位、陪診與餐食準備很有經驗，讓上班子女安心！」'
+            voiceText: '「您好，我是北屯資深照服員陳淑惠，協助長輩移位、陪診與餐食準備很有經驗，讓上班子女安心！」',
+            verify: {
+              idText: '已完成戶政雙證件與居留/身分實名核對',
+              policeUntil: '有效至 2027/08（無刑事紀錄綠燈）',
+              licenseText: '照顧服務員結業證書 衛部照字第 ****821 號',
+              selfieTime: '今日 08:15 活體自拍與證件照吻合'
+            }
           },
           {
             id: 'e2',
@@ -1178,7 +1355,32 @@
             tags: ['陪診掛號領藥', '有汽車可接駁', '耐心陪聊散步'],
             needCaregiver: false,
             voiceSec: 14,
-            voiceText: '「阿公阿嬤免擔心！我台語國語都通，陪去醫院回診領藥或公園散步最拿手！」'
+            voiceText: '「阿公阿嬤免擔心！我台語國語都通，陪去醫院回診領藥或公園散步最拿手！」',
+            verify: {
+              idText: '已完成戶政雙證件實名核對',
+              policeUntil: '有效至 2027/11（無刑事紀錄綠燈）',
+              licenseText: '純陪伴／陪診資格（無身體接觸照護授權）',
+              selfieTime: '今日 08:02 活體自拍與證件照吻合'
+            }
+          },
+          {
+            id: 'e3',
+            avatar: '強',
+            name: '張國強 照服協助員',
+            badge: '單一級照服技術士 + 良民證',
+            repurchase: 16,
+            rate: 400,
+            dist: '2.0 km',
+            tags: ['勞動部單一級技術士', '可延後協助傍晚餐食', '擅長輪椅移位'],
+            needCaregiver: true,
+            voiceSec: 15,
+            voiceText: '「具備單一級照服技術士證，若家屬下午開會延誤我可以多撐一點，讓長輩安全到家！」',
+            verify: {
+              idText: '已完成戶政雙證件實名核對',
+              policeUntil: '有效至 2028/02（無刑事紀錄綠燈）',
+              licenseText: '勞動部照服技術士證 第 178-****12 號',
+              selfieTime: '今日 08:30 活體自拍與證件照吻合'
+            }
           }
         ],
         childcare: [
@@ -1193,7 +1395,32 @@
             tags: ['8 年經驗', '嬰幼兒急救 CPR', '可收未滿 2 歲'],
             allowUnder2: true,
             voiceSec: 15,
-            voiceText: '「媽咪您好，我是北屯登記 8 年的林保母，臨時加班或寶寶退托可以馬上放心交給我！」'
+            voiceText: '「媽咪您好，我是北屯登記 8 年的林保母，臨時加班或寶寶退托可以馬上放心交給我！」',
+            verify: {
+              idText: '已完成戶政雙證件實名核對',
+              policeUntil: '有效至 2027/09（無刑事與兒少不良紀錄）',
+              licenseText: '台中市政府居家托育登記證 中市居托字第 ****428 號',
+              selfieTime: '今日 07:55 活體自拍與證件照吻合'
+            }
+          },
+          {
+            id: 'c3',
+            avatar: '張',
+            name: '張雅雯 到府保母',
+            badge: '護理師背景 + 登記保母',
+            repurchase: 15,
+            rate: 340,
+            dist: '1.6 km',
+            tags: ['09:00 可提早到府', '熟悉退燒拍痰', '可收未滿 2 歲'],
+            allowUnder2: true,
+            voiceSec: 15,
+            voiceText: '「爸媽要趕 10 點出門開會嗎？我 09:00 就能先到府接手交接，讓你們從容出門！」',
+            verify: {
+              idText: '已完成戶政雙證件實名核對',
+              policeUntil: '有效至 2027/12（無刑事紀錄綠燈）',
+              licenseText: '居家托育登記證 中市居托字第 ****815 號',
+              selfieTime: '今日 08:10 活體自拍與證件照吻合'
+            }
           },
           {
             id: 'c2',
@@ -1203,13 +1430,115 @@
             repurchase: 11,
             rate: 260,
             dist: '1.8 km',
-            tags: ['繪本伴讀', '感統放電積木', '限 2 歲以上到府'],
+            tags: ['繪本伴讀', '下午可順延伴讀', '限 2 歲以上到府'],
             allowUnder2: false,
             voiceSec: 14,
-            voiceText: '「爸比媽咪好！我是中臺幼保大四的語彤，擅長用繪本跟積木陪孩子安靜放電！」'
+            voiceText: '「爸比媽咪好！我是中臺幼保大四的語彤，午後時間充裕可以陪大寶放電到你們下班！」',
+            verify: {
+              idText: '已完成戶政雙證件實名核對',
+              policeUntil: '有效至 2028/01（無刑事紀錄綠燈）',
+              licenseText: '中臺科大幼保系在學／學位證明核驗通過',
+              selfieTime: '今日 08:22 活體自拍與證件照吻合'
+            }
           }
         ]
       };
+
+      var TIME_PRESETS = [540, 600, 660, 780, 840]; // 09:00, 10:00, 11:00, 13:00, 14:00
+      var SUPPLIER_SLOT_PRESETS = [
+        { label: '09:00-12:00', startMin: 540, endMin: 720 },
+        { label: '10:00-13:00', startMin: 600, endMin: 780 },
+        { label: '10:30-14:30', startMin: 630, endMin: 870 },
+        { label: '14:00-17:00', startMin: 840, endMin: 1020 }
+      ];
+
+      function fmtMin(m) {
+        var hh = Math.floor(m / 60);
+        var mm = m % 60;
+        return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+      }
+
+      function fmtHoursDiff(mins) {
+        var hrs = mins / 60;
+        return Number.isInteger(hrs) ? hrs + 'h' : hrs.toFixed(1) + 'h';
+      }
+
+      function evaluateTimeFishing(reqStart, reqEnd, supStart, supEnd, flexEnabled) {
+        var overlap = Math.max(0, Math.min(reqEnd, supEnd) - Math.max(reqStart, supStart));
+        var diffStart = supStart - reqStart; // < 0 代表幫手可提早
+        var diffEnd = supEnd - reqEnd; // > 0 代表幫手可多撐更久
+
+        if (diffStart === 0 && diffEnd === 0) {
+          return {
+            matched: true,
+            type: 'exact',
+            priority: 1,
+            pillText: '剛好吻合 ' + fmtMin(supStart) + '–' + fmtMin(supEnd),
+            ctaSlot: fmtMin(supStart) + '–' + fmtMin(supEnd)
+          };
+        }
+
+        if (!flexEnabled) {
+          return { matched: false };
+        }
+
+        if (overlap >= 60 && Math.abs(diffStart) <= 90 && Math.abs(diffEnd) <= 120) {
+          if (diffStart < 0) {
+            return {
+              matched: true,
+              type: 'earlier',
+              priority: 2,
+              pillText: '可提早 ' + fmtHoursDiff(Math.abs(diffStart)) + ' · ' + fmtMin(supStart) + ' 就能來',
+              ctaSlot: fmtMin(supStart) + '–' + fmtMin(supEnd)
+            };
+          }
+          if (diffEnd > 0) {
+            return {
+              matched: true,
+              type: 'later',
+              priority: 3,
+              pillText: '可順延至 ' + fmtMin(supEnd) + ' · 多撐 ' + fmtHoursDiff(diffEnd),
+              ctaSlot: fmtMin(supStart) + '–' + fmtMin(supEnd)
+            };
+          }
+          return {
+            matched: true,
+            type: 'partial',
+            priority: 4,
+            pillText: '彈性空檔 ' + fmtMin(supStart) + '–' + fmtMin(supEnd),
+            ctaSlot: fmtMin(supStart) + '–' + fmtMin(supEnd)
+          };
+        }
+
+        return { matched: false };
+      }
+
+      function renderMicroTimeline(reqStart, reqEnd, supStart, supEnd, matchType) {
+        var SCALE_START = 480; // 08:00
+        var SCALE_SPAN = 600; // 08:00 - 18:00
+        function toPct(m) {
+          return Math.max(0, Math.min(100, ((m - SCALE_START) / SCALE_SPAN) * 100));
+        }
+        var reqL = toPct(reqStart);
+        var reqW = Math.max(4, toPct(reqEnd) - reqL);
+        var supL = toPct(supStart);
+        var supW = Math.max(4, toPct(supEnd) - supL);
+        var cls = matchType || 'exact';
+
+        return (
+          '<div class="micro-tl-wrap">' +
+            '<div class="micro-tl-ticks"><span>08:00</span><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span><span>18:00</span></div>' +
+            '<div class="micro-tl-track">' +
+              '<div class="micro-tl-sup ' + cls + '" style="left:' + supL.toFixed(1) + '%;width:' + supW.toFixed(1) + '%;"></div>' +
+              '<div class="micro-tl-req" style="left:' + reqL.toFixed(1) + '%;width:' + reqW.toFixed(1) + '%;"></div>' +
+            '</div>' +
+            '<div class="micro-tl-legend">' +
+              '<span>虛線框：需求 ' + fmtMin(reqStart) + '–' + fmtMin(reqEnd) + '</span>' +
+              '<span>實心條：幫手 ' + fmtMin(supStart) + '–' + fmtMin(supEnd) + '</span>' +
+            '</div>' +
+          '</div>'
+        );
+      }
 
       var state = {
         screen: 'HUB', // 'HUB' | 'WIZARD'
@@ -1221,15 +1550,27 @@
         timelineStage: 1, // 0..3
         selectedProviderId: { eldercare: 'e1', childcare: 'c1' },
         supplierViewId: { eldercare: 'e1', childcare: 'c1' },
-        supplierOnline: { e1: true, e2: true, c1: true, c2: true },
+        supplierOnline: { e1: true, e2: true, e3: true, c1: true, c3: true, c2: true },
+        supplierSlots: {
+          e1: { startMin: 600, endMin: 780 }, // 10:00-13:00 (剛好吻合)
+          e2: { startMin: 540, endMin: 720 }, // 09:00-12:00 (可提早 1h)
+          e3: { startMin: 630, endMin: 870 }, // 10:30-14:30 (可順延多撐 1.5h)
+          c1: { startMin: 600, endMin: 780 }, // 10:00-13:00
+          c3: { startMin: 540, endMin: 720 }, // 09:00-12:00 (可提早 1h)
+          c2: { startMin: 630, endMin: 870 }  // 10:30-14:30 (可順延多撐 1.5h)
+        },
+        verifyTargetId: null,
         playingAudioId: null,
-        modal: null, // null | 'SAFE_SWITCH' | 'VOICE_SOS' | 'FLEX_PREVIEW'
+        modal: null, // null | 'SAFE_SWITCH' | 'VOICE_SOS' | 'FLEX_PREVIEW' | 'VERIFY_PROVIDER' | 'VERIFY_BUYER'
         toast: null,
         dirty: { eldercare: false, childcare: false },
         drafts: {
           eldercare: {
             nickname: '林爺爺（78 歲）',
             mobility: 'ASSISTED', // 'INDEPENDENT' | 'ASSISTED' | 'PHYSICAL'
+            startMin: 600,
+            durationMin: 180,
+            flexFishing: true,
             invasiveMedical: false,
             emergency119: true,
             contact: '林小姐 0912-345-678',
@@ -1241,6 +1582,9 @@
           childcare: {
             nickname: '小湯圓',
             ageGroup: 'UNDER2', // 'UNDER2' | 'OVER2'
+            startMin: 600,
+            durationMin: 180,
+            flexFishing: true,
             reason: '幼兒園臨時停托 / 緊急會議撞期',
             allergies: '對花生、堅果過敏（禁食堅果製品）',
             address: '台中市北屯區敦富路 368 號',
@@ -1384,9 +1728,45 @@
         var footerHtml = '';
 
         // -------------------------------------------------------------------
-        // Step 1：防災與合規條件卡（雙世界完全隔離）
+        // Step 1：防災與合規條件卡 + 時間釣魚需求設定（雙世界完全隔離）
         // -------------------------------------------------------------------
         if (state.step === 1) {
+          var reqEndMin = draft.startMin + draft.durationMin;
+          var timeCardHtml =
+            '<div class="card">' +
+              '<div class="card-head">' +
+                '<div class="card-title">預約時段與「神救援・彈性空檔」</div>' +
+                '<span class="pill-badge">預計 ' + fmtMin(draft.startMin) + '–' + fmtMin(reqEndMin) + '</span>' +
+              '</div>' +
+              '<div class="field-label" style="font-size:13px;">何時需要幫手到場？</div>' +
+              '<div class="time-scroll">' +
+                TIME_PRESETS.map(function (t) {
+                  return '<button type="button" class="time-pill ' + (draft.startMin === t ? 'active' : '') + '" data-action="setStartTime" data-value="' + t + '">' + fmtMin(t) + '</button>';
+                }).join('') +
+              '</div>' +
+              '<div class="field-label" style="font-size:13px;">需要幾小時？</div>' +
+              '<div class="duration-grid">' +
+                [120, 180, 240].map(function (dur) {
+                  return '<button type="button" class="time-pill ' + (draft.durationMin === dur ? 'active' : '') + '" style="text-align:center;" data-action="setDuration" data-value="' + dur + '">' + (dur / 60) + ' 小時</button>';
+                }).join('') +
+              '</div>' +
+              '<div class="fishing-box">' +
+                '<div class="switch-row" style="min-height:40px;padding:0;">' +
+                  '<div style="padding-right:8px;">' +
+                    '<div style="font-size:14px;font-weight:900;color:#92400E;">開啟時間釣魚（±1 小時彈性）</div>' +
+                    '<div style="font-size:12px;color:#B45309;line-height:1.35;">同時顯示「可提早接手」或「可多撐更久」的幫手，搶到剛好空檔</div>' +
+                  '</div>' +
+                  '<button type="button" class="switch-btn ' + (draft.flexFishing ? 'on' : '') + '" data-action="toggleFlexFishing"></button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          var buyerVerifyStrip =
+            '<button type="button" class="verify-bar-btn" data-action="openVerifyBuyer">' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;">' + ICONS.shield + ' 您的需求方實名已核驗（手機 OTP・LINE・聯絡人 3/3）</span>' +
+              '<span style="font-size:11px;opacity:0.85;">查看 ▾</span>' +
+            '</button>';
+
           if (isElder) {
             var mobOpts = [
               { id: 'INDEPENDENT', label: '可自行走動（陪聊、散步、門診）' },
@@ -1399,6 +1779,8 @@
             }).join('');
 
             bodyContent =
+              buyerVerifyStrip +
+              timeCardHtml +
               '<div class="card">' +
                 '<div class="card-head"><div class="card-title">長輩行動需求（C6 雙軌隔離）</div><span class="pill-badge">' + (draft.mobility === 'PHYSICAL' ? '僅配對照服員' : '陪伴+照服皆可') + '</span></div>' +
                 '<div class="option-stack">' + mobHtml + '</div>' +
@@ -1422,7 +1804,7 @@
             footerHtml =
               '<div class="sticky-footer">' +
                 '<button type="button" class="btn-primary" data-action="goStep2"' + (draft.invasiveMedical || !draft.emergency119 ? ' disabled' : '') + '>' +
-                  (draft.invasiveMedical ? '觸發 C6 醫療紅線（禁止發單）' : (!draft.emergency119 ? '請先勾選 119 緊急授權' : '下一步：挑選北屯合規幫手')) +
+                  (draft.invasiveMedical ? '觸發 C6 醫療紅線（禁止發單）' : (!draft.emergency119 ? '請先勾選 119 緊急授權' : '下一步：查看 ' + fmtMin(draft.startMin) + '–' + fmtMin(reqEndMin) + ' 彈性空檔')) +
                 '</button>' +
               '</div>';
           } else {
@@ -1436,6 +1818,8 @@
             }).join('');
 
             bodyContent =
+              buyerVerifyStrip +
+              timeCardHtml +
               '<div class="card">' +
                 '<div class="card-head"><div class="card-title">孩子月齡與 C2 適齡保護</div><span class="pill-badge">' + (draft.ageGroup === 'UNDER2' ? '<2歲 屏蔽陪玩' : '≥2歲 全合規') + '</span></div>' +
                 '<div class="option-stack">' + ageHtml + '</div>' +
@@ -1450,90 +1834,123 @@
 
             footerHtml =
               '<div class="sticky-footer">' +
-                '<button type="button" class="btn-primary" data-action="goStep2">下一步：挑選北屯合規保母／陪玩</button>' +
+                '<button type="button" class="btn-primary" data-action="goStep2">下一步：查看 ' + fmtMin(draft.startMin) + '–' + fmtMin(reqEndMin) + ' 彈性空檔</button>' +
               '</div>';
           }
         }
 
         // -------------------------------------------------------------------
-        // Step 2：Papa 溫暖陪伴卡片 + UrbanSitter 語音自介 + 底部試算條
+        // Step 2：時間釣魚卡片 + 微時間軸 + 4項實名徽章 + 底部試算條
         // -------------------------------------------------------------------
         else if (state.step === 2) {
-          var list = PROVIDERS[state.mode].filter(function (p) {
-            if (isElder && draft.mobility === 'PHYSICAL') return p.needCaregiver;
-            if (!isElder && draft.ageGroup === 'UNDER2') return p.allowUnder2;
-            return true;
-          });
-          var selId = state.selectedProviderId[state.mode];
-          var selProv = list.find(function (p) { return p.id === selId; }) || list[0];
-          state.selectedProviderId[state.mode] = selProv.id;
+          var reqStart = draft.startMin;
+          var reqEnd = draft.startMin + draft.durationMin;
 
-          var cardsHtml = list.map(function (p) {
-            var isSel = p.id === selProv.id;
-            var isPlaying = state.playingAudioId === p.id;
-            var bars = '';
-            var heights = [35, 65, 90, 48, 82, 55, 95, 42, 76, 50, 88, 60, 40, 72];
-            for (var i = 0; i < heights.length; i++) {
-              bars += '<span class="wave-bar" style="--h:' + heights[i] + '%;--d:' + (i * 0.06) + 's;"></span>';
+          var matchedEntries = [];
+          PROVIDERS[state.mode].forEach(function (p) {
+            if (!state.supplierOnline[p.id]) return;
+            if (isElder && draft.mobility === 'PHYSICAL' && !p.needCaregiver) return;
+            if (!isElder && draft.ageGroup === 'UNDER2' && !p.allowUnder2) return;
+            var supSlot = state.supplierSlots[p.id];
+            var match = evaluateTimeFishing(reqStart, reqEnd, supSlot.startMin, supSlot.endMin, draft.flexFishing);
+            if (match.matched) {
+              matchedEntries.push({ provider: p, supSlot: supSlot, match: match });
             }
+          });
+          matchedEntries.sort(function (a, b) { return a.match.priority - b.match.priority; });
 
-            return (
-              '<div class="provider-card ' + (isSel ? 'selected' : '') + '" data-action="selectProvider" data-id="' + p.id + '">' +
-                '<div class="prov-top">' +
-                  '<div class="prov-avatar">' + p.avatar + '</div>' +
-                  '<div style="flex:1;min-width:0;">' +
-                    '<div style="font-size:16px;font-weight:900;color:var(--text-main);">' + p.name + '</div>' +
-                    '<div style="font-size:12px;font-weight:700;color:var(--primary);margin-top:2px;display:flex;align-items:center;gap:4px;">' + ICONS.shield + ' ' + p.badge + '</div>' +
-                    '<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">' + p.repurchase + ' 家庭回購 · 距 ' + p.dist + ' · <b>$' + p.rate + '/hr</b></div>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="prov-tags">' + p.tags.map(function (t) { return '<span class="warm-tag">' + t + '</span>'; }).join('') + '</div>' +
-                '<div class="voice-player ' + (isPlaying ? 'playing' : '') + '">' +
-                  '<button type="button" class="play-circle" data-action="toggleVoice" data-id="' + p.id + '" aria-label="播放語音自介">' + (isPlaying ? ICONS.pause : ICONS.play) + '</button>' +
-                  '<div class="wave-bars">' + bars + '</div>' +
-                  '<span style="font-size:11px;font-weight:800;color:var(--primary);">' + (isPlaying ? '播放中 ' : '') + p.voiceSec + 's</span>' +
-                '</div>' +
-                '<div style="font-size:12px;color:var(--text-sub);line-height:1.45;">' + p.voiceText + '</div>' +
-              '</div>'
-            );
-          }).join('');
+          var selId = state.selectedProviderId[state.mode];
+          var selEntry = matchedEntries.find(function (e) { return e.provider.id === selId; }) || matchedEntries[0] || null;
+          if (selEntry) {
+            state.selectedProviderId[state.mode] = selEntry.provider.id;
+          }
+          var selProv = selEntry ? selEntry.provider : null;
 
-          var legalChecksHtml = isElder
-            ? '<div class="card tint">' +
-                '<div class="card-head"><div class="card-title">C6 / C7 安心契約確認</div></div>' +
-                '<label class="check-row" style="margin-bottom:8px;background:#FFFFFF;"><input type="checkbox" data-field="c7Checked"' + (draft.c7Checked ? ' checked' : '') + '><span>確認本次為<b>私人自費臨時委託</b>，非長照機構或長照 2.0 核銷（C7）。</span></label>' +
-                '<label class="check-row" style="background:#FFFFFF;"><input type="checkbox" data-field="c6Checked"' + (draft.c6Checked ? ' checked' : '') + '><span>確認期間<b>嚴禁抽痰、打針、換管路或醫療行為</b>（C6）。</span></label>' +
+          var cardsHtml = matchedEntries.length === 0
+            ? '<div class="card danger" style="text-align:center;padding:18px 14px;">' +
+                '<div style="font-size:15px;font-weight:900;color:#991B1B;margin-bottom:6px;">目前精準時段無完全吻合的在線幫手</div>' +
+                '<div style="font-size:13px;color:#7F1D1D;margin-bottom:12px;">開啟「±1 小時時間釣魚」可立刻撈出可提早或可延後多撐的彈性幫手！</div>' +
+                (!draft.flexFishing
+                  ? '<button type="button" class="btn-primary" data-action="toggleFlexFishing">立即開啟 ±1 小時時間釣魚</button>'
+                  : '<button type="button" class="btn-secondary" data-action="backStep1">返回調整需求時段</button>') +
               '</div>'
-            : (selProv && !selProv.allowUnder2
-                ? '<div class="card tint">' +
-                    '<div class="card-head"><div class="card-title">C2 陪玩安全雙確認</div></div>' +
-                    '<label class="check-row" style="margin-bottom:8px;background:#FFFFFF;"><input type="checkbox" data-field="c2ParentChecked"' + (draft.c2ParentChecked ? ' checked' : '') + '><span>確認<b>家長全程同屋簷下在場</b>，陪玩不獨立收托。</span></label>' +
-                    '<label class="check-row" style="background:#FFFFFF;"><input type="checkbox" data-field="c2NoMedChecked"' + (draft.c2NoMedChecked ? ' checked' : '') + '><span>確認陪玩期間<b>嚴禁餵藥、洗澡或生理醫療行為</b>。</span></label>' +
+            : matchedEntries.map(function (entry) {
+                var p = entry.provider;
+                var slot = entry.supSlot;
+                var match = entry.match;
+                var isSel = selProv && p.id === selProv.id;
+                var isPlaying = state.playingAudioId === p.id;
+                var bars = '';
+                var heights = [35, 65, 90, 48, 82, 55, 95, 42, 76, 50, 88, 60, 40, 72];
+                for (var i = 0; i < heights.length; i++) {
+                  bars += '<span class="wave-bar" style="--h:' + heights[i] + '%;--d:' + (i * 0.06) + 's;"></span>';
+                }
+
+                return (
+                  '<div class="provider-card ' + (isSel ? 'selected' : '') + '" data-action="selectProvider" data-id="' + p.id + '">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                      '<span class="fishing-pill ' + match.type + '">' + match.pillText + '</span>' +
+                      '<button type="button" class="verify-chip-btn" data-action="openVerifyProvider" data-id="' + p.id + '">' + ICONS.shield + ' 4 項實名已核 ▾</button>' +
+                    '</div>' +
+                    '<div class="prov-top">' +
+                      '<div class="prov-avatar">' + p.avatar + '</div>' +
+                      '<div style="flex:1;min-width:0;">' +
+                        '<div style="font-size:16px;font-weight:900;color:var(--text-main);">' + p.name + '</div>' +
+                        '<div style="font-size:12px;font-weight:700;color:var(--primary);margin-top:2px;">' + p.badge + '</div>' +
+                        '<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">' + p.repurchase + ' 家庭回購 · 距 ' + p.dist + ' · <b>$' + p.rate + '/hr</b></div>' +
+                      '</div>' +
+                    '</div>' +
+                    renderMicroTimeline(reqStart, reqEnd, slot.startMin, slot.endMin, match.type) +
+                    '<div class="prov-tags">' + p.tags.map(function (t) { return '<span class="warm-tag">' + t + '</span>'; }).join('') + '</div>' +
+                    '<div class="voice-player ' + (isPlaying ? 'playing' : '') + '">' +
+                      '<button type="button" class="play-circle" data-action="toggleVoice" data-id="' + p.id + '" aria-label="播放語音自介">' + (isPlaying ? ICONS.pause : ICONS.play) + '</button>' +
+                      '<div class="wave-bars">' + bars + '</div>' +
+                      '<span style="font-size:11px;font-weight:800;color:var(--primary);">' + (isPlaying ? '播放中 ' : '') + p.voiceSec + 's</span>' +
+                    '</div>' +
+                    '<div style="font-size:12px;color:var(--text-sub);line-height:1.45;">' + p.voiceText + '</div>' +
                   '</div>'
-                : '');
+                );
+              }).join('');
 
-          var readyToLock = isElder
+          var legalChecksHtml = !selProv
+            ? ''
+            : (isElder
+                ? '<div class="card tint">' +
+                    '<div class="card-head"><div class="card-title">C6 / C7 安心契約確認</div></div>' +
+                    '<label class="check-row" style="margin-bottom:8px;background:#FFFFFF;"><input type="checkbox" data-field="c7Checked"' + (draft.c7Checked ? ' checked' : '') + '><span>確認本次為<b>私人自費臨時委託</b>，非長照機構或長照 2.0 核銷（C7）。</span></label>' +
+                    '<label class="check-row" style="background:#FFFFFF;"><input type="checkbox" data-field="c6Checked"' + (draft.c6Checked ? ' checked' : '') + '><span>確認期間<b>嚴禁抽痰、打針、換管路或醫療行為</b>（C6）。</span></label>' +
+                  '</div>'
+                : (!selProv.allowUnder2
+                    ? '<div class="card tint">' +
+                        '<div class="card-head"><div class="card-title">C2 陪玩安全雙確認</div></div>' +
+                        '<label class="check-row" style="margin-bottom:8px;background:#FFFFFF;"><input type="checkbox" data-field="c2ParentChecked"' + (draft.c2ParentChecked ? ' checked' : '') + '><span>確認<b>家長全程同屋簷下在場</b>，陪玩不獨立收托。</span></label>' +
+                        '<label class="check-row" style="background:#FFFFFF;"><input type="checkbox" data-field="c2NoMedChecked"' + (draft.c2NoMedChecked ? ' checked' : '') + '><span>確認陪玩期間<b>嚴禁餵藥、洗澡或生理醫療行為</b>。</span></label>' +
+                      '</div>'
+                    : ''));
+
+          var readyToLock = !!selProv && (isElder
             ? (draft.c7Checked && draft.c6Checked)
-            : (selProv.allowUnder2 || (draft.c2ParentChecked && draft.c2NoMedChecked));
+            : (selProv.allowUnder2 || (draft.c2ParentChecked && draft.c2NoMedChecked)));
 
           bodyContent =
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
-              '<button type="button" class="btn-secondary" style="width:auto;min-height:40px;padding:6px 12px;" data-action="backStep1">' + ICONS.arrowLeft + ' 修改防災卡</button>' +
-              '<span style="font-size:12px;font-weight:800;color:var(--text-muted);">已為您過濾 ' + list.length + ' 位合規幫手</span>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;">' +
+              '<button type="button" class="btn-secondary" style="width:auto;min-height:40px;padding:6px 12px;" data-action="backStep1">' + ICONS.arrowLeft + ' 修改時間/條件</button>' +
+              '<span style="font-size:12px;font-weight:800;color:var(--text-muted);">需求 ' + fmtMin(reqStart) + '–' + fmtMin(reqEnd) + (draft.flexFishing ? ' (±1h)' : ' (精準)') + ' · ' + matchedEntries.length + ' 位</span>' +
             '</div>' +
             cardsHtml +
             legalChecksHtml;
 
-          footerHtml =
-            '<div class="sticky-footer">' +
-              '<div class="sticky-price-row">' +
-                '<span>首單保障費 <b>NT$ 99</b>（原價 $249）</span>' +
-                '<span>時薪 <b>$' + selProv.rate + '/hr</b> 現場直付 0% 抽成</span>' +
-              '</div>' +
-              '<button type="button" class="btn-primary" data-action="confirmLock"' + (readyToLock ? '' : ' disabled') + '>' +
-                (readyToLock ? '立即鎖單・傳送安心交接卡' : '請先勾選上方安全確認框') +
-              '</button>' +
-            '</div>';
+          footerHtml = selEntry
+            ? '<div class="sticky-footer">' +
+                '<div class="sticky-price-row">' +
+                  '<span>雙向實名保障 <b>NT$ 99</b></span>' +
+                  '<span>時薪 <b>$' + selProv.rate + '/hr</b> 現場直付 0% 抽成</span>' +
+                '</div>' +
+                '<button type="button" class="btn-primary" data-action="confirmLock"' + (readyToLock ? '' : ' disabled') + '>' +
+                  (readyToLock ? '以 ' + selEntry.match.ctaSlot + ' 立即鎖單' : '請先勾選上方安全確認框') +
+                '</button>' +
+              '</div>'
+            : '';
         }
 
         // -------------------------------------------------------------------
@@ -1541,18 +1958,24 @@
         // -------------------------------------------------------------------
         else if (state.step === 3) {
           var selProv3 = PROVIDERS[state.mode].find(function (p) { return p.id === state.selectedProviderId[state.mode]; }) || PROVIDERS[state.mode][0];
+          var bookedSlot = state.supplierSlots[selProv3.id];
+          var slotStartStr = fmtMin(bookedSlot.startMin);
+          var slotEndStr = fmtMin(bookedSlot.endMin);
+          var prepStr = fmtMin(bookedSlot.startMin - 15);
+          var midStr = fmtMin(Math.round((bookedSlot.startMin + bookedSlot.endMin) / 2));
+
           var stepsData = isElder
             ? [
-                { t: '08:45 已出發前往林爺爺家', d: selProv3.name + ' 已從北屯出發，預計 10 分鐘抵達' },
-                { t: '09:00 已抵達並完成門禁交接', d: '雙方已核對《防災護照》與 119 緊急聯絡授權' },
-                { t: '10:15 陪同就醫看診與領藥中', d: '目前於中國醫骨科候診順利，長輩心情穩定' },
-                { t: '11:45 安全送返家中並結案', d: '尾款現場直付結清，24h 後自動永久遮罩醫療個資' }
+                { t: prepStr + ' 已出發前往林爺爺家', d: selProv3.name + ' 已從北屯出發，預約時段 ' + slotStartStr + '–' + slotEndStr },
+                { t: slotStartStr + ' 已抵達並完成門禁交接', d: '雙方已核對《防災護照》與 119 緊急聯絡授權' },
+                { t: midStr + ' 陪同就醫看診與領藥中', d: '目前於中國醫骨科候診順利，長輩心情穩定' },
+                { t: slotEndStr + ' 安全送返家中並結案', d: '尾款現場直付結清，24h 後自動永久遮罩醫療個資' }
               ]
             : [
-                { t: '08:45 已出發前往家中', d: selProv3.name + ' 攜帶急救手冊出發，預計 8 分鐘抵達' },
-                { t: '09:00 已安全到府接手', d: '已核對小湯圓花生過敏防災卡並完成交接' },
-                { t: '10:30 繪本陪讀與補水互動中', d: '寶寶情緒穩定，中午準備午休小睡' },
-                { t: '12:00 家長返家交接結案', d: '尾款現場直付 0% 抽成，24h 後自動永久遮罩地址' }
+                { t: prepStr + ' 已出發前往家中', d: selProv3.name + ' 攜帶急救手冊出發，預約時段 ' + slotStartStr + '–' + slotEndStr },
+                { t: slotStartStr + ' 已安全到府接手', d: '已核對小湯圓花生過敏防災卡並完成交接' },
+                { t: midStr + ' 繪本陪讀與補水互動中', d: '寶寶情緒穩定，準備午休小睡' },
+                { t: slotEndStr + ' 家長返家交接結案', d: '尾款現場直付 0% 抽成，24h 後自動永久遮罩地址' }
               ];
 
           var tlHtml = stepsData.map(function (item, idx) {
@@ -1678,6 +2101,49 @@
           );
         }
 
+        if (state.modal === 'VERIFY_PROVIDER') {
+          var vList = PROVIDERS[state.mode];
+          var vp = vList.find(function (p) { return p.id === state.verifyTargetId; }) || vList[0];
+          return (
+            '<div class="sheet-backdrop" data-action="closeModal">' +
+              '<div class="sheet-panel" data-stop="true">' +
+                '<div class="sheet-handle"></div>' +
+                '<div style="display:flex;align-items:center;gap:8px;color:#059669;font-size:17px;font-weight:900;margin-bottom:4px;">' +
+                  ICONS.shield + '<span>' + vp.name + ' · 4 項實名查核通過</span>' +
+                '</div>' +
+                '<div style="font-size:12.5px;color:#64748B;">平台採取實體證件與當日活體自拍雙重核驗，守護家人安全：</div>' +
+                '<div class="verify-list">' +
+                  '<div class="verify-row"><span class="verify-row-icon">' + ICONS.shield + '</span><div><b>1. 戶政實名身分證</b><br>' + vp.verify.idText + '</div></div>' +
+                  '<div class="verify-row"><span class="verify-row-icon">' + ICONS.shield + '</span><div><b>2. 良民證效期把關</b><br>' + vp.verify.policeUntil + '</div></div>' +
+                  '<div class="verify-row"><span class="verify-row-icon">' + ICONS.shield + '</span><div><b>3. 專業證照 / 資格字號</b><br>' + vp.verify.licenseText + '</div></div>' +
+                  '<div class="verify-row"><span class="verify-row-icon">' + ICONS.shield + '</span><div><b>4. 今日真人自拍比對</b><br>' + vp.verify.selfieTime + '</div></div>' +
+                '</div>' +
+                '<button type="button" class="btn-primary" data-action="closeModal">知道了，關閉查核明細</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        if (state.modal === 'VERIFY_BUYER') {
+          return (
+            '<div class="sheet-backdrop" data-action="closeModal">' +
+              '<div class="sheet-panel" data-stop="true">' +
+                '<div class="sheet-handle"></div>' +
+                '<div style="display:flex;align-items:center;gap:8px;color:#0369A1;font-size:17px;font-weight:900;margin-bottom:4px;">' +
+                  ICONS.shield + '<span>需求方（家屬）實名已驗 3/3</span>' +
+                '</div>' +
+                '<div style="font-size:12.5px;color:#64748B;">雙向實名審核同樣保護服務人員，杜絕假單、放鳥與騷擾風險：</div>' +
+                '<div class="verify-list">' +
+                  '<div class="verify-row"><span class="verify-row-icon">' + ICONS.shield + '</span><div><b>1. 手機門號 OTP 驗證</b><br>已綁定台灣門號 0912-***-678（非虛擬免洗號）</div></div>' +
+                  '<div class="verify-row"><span class="verify-row-icon">' + ICONS.shield + '</span><div><b>2. LINE 實名帳號連動</b><br>已完成 LIFF 實名授權登入</div></div>' +
+                  '<div class="verify-row"><span class="verify-row-icon">' + ICONS.shield + '</span><div><b>3. 服務地點與緊急聯絡核對</b><br>接單前僅顯示生活圈區段（北屯區），確認接單後才解鎖門牌</div></div>' +
+                '</div>' +
+                '<button type="button" class="btn-primary" data-action="closeModal">關閉查核明細</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
         return '';
       }
 
@@ -1724,13 +2190,23 @@
             '</div>'
           : '';
 
+        var supSlot = state.supplierSlots[activeSup.id];
+        var reqStart = draft.startMin;
+        var reqEnd = draft.startMin + draft.durationMin;
+        var fishingMatch = evaluateTimeFishing(reqStart, reqEnd, supSlot.startMin, supSlot.endMin, draft.flexFishing);
+
         if (state.orderStatus === 'WAIT_ACCEPT' && isTargetSup) {
           bodyHtml =
             '<div class="card" style="background:#FFFBEB;border:2px solid #F59E0B;">' +
               '<div class="card-head">' +
                 '<div class="card-title" style="color:#92400E;">新急單通知！等待您應答</div>' +
-                '<span class="pill-badge warn">5:00 倒數</span>' +
+                '<button type="button" class="verify-chip-btn buyer-chip" data-action="openVerifyBuyer">' + ICONS.shield + ' 家屬實名已驗 3/3 ▾</button>' +
               '</div>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' +
+                '<span class="pill-badge warn">家屬需求 ' + fmtMin(reqStart) + '–' + fmtMin(reqEnd) + '</span>' +
+                '<span class="pill-badge">' + (draft.flexFishing ? '可接受 ±1h 彈性' : '精準時段') + '</span>' +
+              '</div>' +
+              renderMicroTimeline(reqStart, reqEnd, supSlot.startMin, supSlot.endMin, fishingMatch.type || 'exact') +
               '<div style="font-size:14px;line-height:1.6;color:#1E293B;">' +
                 '<div><b>照顧對象：</b>' + (isElder ? '銀髮長輩（需陪診／協助）' : (draft.ageGroup === 'UNDER2' ? '未滿 2 歲幼兒' : '2 歲以上幼童')) + '</div>' +
                 '<div><b>預估位置：</b>台中北屯區（距您 ' + activeSup.dist + '）</div>' +
@@ -1744,7 +2220,7 @@
 
           footerHtml =
             '<div class="sticky-footer" style="display:flex;flex-direction:column;gap:8px;">' +
-              '<button type="button" class="btn-primary" data-action="supplierAccept">立即接單（解鎖地址與交接卡）</button>' +
+              '<button type="button" class="btn-primary" data-action="supplierAccept">以 ' + fmtMin(supSlot.startMin) + '–' + fmtMin(supSlot.endMin) + ' 立即接單（解鎖）</button>' +
               '<button type="button" class="btn-secondary" data-action="supplierDecline">本次不方便・婉拒（0 罰款）</button>' +
             '</div>';
         } else if (state.orderStatus === 'ACTIVE' && isTargetSup) {
@@ -1754,7 +2230,7 @@
 
           bodyHtml =
             '<div class="card tint">' +
-              '<div class="card-head"><div class="card-title">已接單・安全履約中</div><span class="pill-badge">交接卡已解鎖</span></div>' +
+              '<div class="card-head"><div class="card-title">已接單・安全履約中</div><span class="pill-badge">' + fmtMin(supSlot.startMin) + '–' + fmtMin(supSlot.endMin) + '</span></div>' +
               '<div style="font-size:14px;line-height:1.65;color:var(--text-main);">' +
                 '<div><b>服務對象：</b>' + draft.nickname + '</div>' +
                 '<div><b>服務地點：</b>' + (isElder ? draft.hospital + ' / 住家會合' : draft.address) + '</div>' +
@@ -1784,31 +2260,46 @@
             '</div>';
         } else {
           var isOn = state.supplierOnline[activeSup.id];
+          var curSlotLabel = fmtMin(supSlot.startMin) + '-' + fmtMin(supSlot.endMin);
           bodyHtml =
             otherWaitBanner +
             '<div class="card ' + (isOn ? 'tint' : '') + '">' +
               '<div class="card-head">' +
                 '<div class="card-title">' + activeSup.name + '</div>' +
-                '<span class="pill-badge ' + (isOn ? '' : 'warn') + '">' + (isOn ? '45:00 空檔亮燈中' : '已關燈休息') + '</span>' +
+                '<span class="pill-badge ' + (isOn ? '' : 'warn') + '">' + (isOn ? '接單釣魚中' : '已關燈休息') + '</span>' +
               '</div>' +
-              '<div style="font-size:13px;color:var(--text-sub);line-height:1.5;margin-bottom:10px;">' +
+              '<div style="font-size:13px;color:var(--text-sub);line-height:1.5;margin-bottom:8px;">' +
                 activeSup.badge + ' · 時薪 <b>$' + activeSup.rate + '/hr</b>（現場直付 0% 抽成）' +
               '</div>' +
               '<div class="prov-tags" style="margin-bottom:0;">' +
                 activeSup.tags.map(function (t) { return '<span class="warm-tag">' + t + '</span>'; }).join('') +
               '</div>' +
             '</div>' +
+
             '<div class="card">' +
-              '<div class="card-head"><div class="card-title">雙機連動說明</div><span class="pill-badge">即時同步</span></div>' +
-              '<div style="font-size:13px;color:var(--text-sub);line-height:1.55;">' +
-                '在左側家屬手機選好條件並按下<b>「立即鎖單」</b>後，這支供給方手機就會瞬間響起急單通知，您可以親自體驗「接單 ➡️ 解鎖交接卡 ➡️ 打卡結案」的完整流程。' +
+              '<div class="card-head">' +
+                '<div class="card-title">今日空檔撒網時間</div>' +
+                '<span class="pill-badge">' + curSlotLabel + '</span>' +
               '</div>' +
+              '<div style="font-size:12px;color:var(--text-sub);margin-bottom:8px;">點選您今天方便釋出的時段，左側家屬雷達與微時間軸會即時更新：</div>' +
+              '<div class="time-scroll" style="margin-bottom:4px;">' +
+                SUPPLIER_SLOT_PRESETS.map(function (sp) {
+                  var activeSlot = sp.startMin === supSlot.startMin && sp.endMin === supSlot.endMin;
+                  return '<button type="button" class="time-pill ' + (activeSlot ? 'active' : '') + '" data-action="setSupSlot" data-start="' + sp.startMin + '" data-end="' + sp.endMin + '">' + sp.label + '</button>';
+                }).join('') +
+              '</div>' +
+              '<div style="font-size:11.5px;font-weight:700;color:var(--primary);margin-top:4px;">已向 5 公里內實名驗證家屬曝光您的彈性空檔</div>' +
+            '</div>' +
+
+            '<div class="card">' +
+              '<div class="card-head"><div class="card-title">雙向實名審核保障</div><span class="pill-badge">防放鳥</span></div>' +
+              '<div style="font-size:12.5px;color:var(--text-sub);line-height:1.5;">家屬端均已通過手機 OTP、LINE 實名與緊急聯絡核對；左側按下「立即鎖單」後，這裡會瞬間跳出急單通知。</div>' +
             '</div>';
 
           footerHtml =
             '<div class="sticky-footer">' +
               '<button type="button" class="' + (isOn ? 'btn-secondary' : 'btn-primary') + '" data-action="toggleSupOnline" data-id="' + activeSup.id + '">' +
-                (isOn ? '暫時關燈休息（0 罰款）' : '一鍵亮燈接單（開啟 45 分鐘空檔）') +
+                (isOn ? '暫時關燈休息（0 罰款）' : '一鍵亮燈撒網（開啟 45 分鐘空檔）') +
               '</button>' +
             '</div>';
         }
@@ -1963,6 +2454,48 @@
             state.dirty.eldercare = true;
             render();
             break;
+
+          case 'setStartTime':
+            state.drafts[state.mode].startMin = Number(actEl.getAttribute('data-value'));
+            state.dirty[state.mode] = true;
+            render();
+            break;
+
+          case 'setDuration':
+            state.drafts[state.mode].durationMin = Number(actEl.getAttribute('data-value'));
+            state.dirty[state.mode] = true;
+            render();
+            break;
+
+          case 'toggleFlexFishing':
+            state.drafts[state.mode].flexFishing = !state.drafts[state.mode].flexFishing;
+            state.dirty[state.mode] = true;
+            render();
+            break;
+
+          case 'openVerifyProvider':
+            e.stopPropagation();
+            state.verifyTargetId = actEl.getAttribute('data-id');
+            state.modal = 'VERIFY_PROVIDER';
+            render();
+            break;
+
+          case 'openVerifyBuyer':
+            e.stopPropagation();
+            state.modal = 'VERIFY_BUYER';
+            render();
+            break;
+
+          case 'setSupSlot': {
+            var supList = PROVIDERS[state.mode];
+            var curSupId = state.supplierViewId[state.mode] || supList[0].id;
+            state.supplierSlots[curSupId] = {
+              startMin: Number(actEl.getAttribute('data-start')),
+              endMin: Number(actEl.getAttribute('data-end'))
+            };
+            showToast('已更新釋出空檔！左側家屬微時間軸已即時同步');
+            break;
+          }
 
           case 'toggleInvasive':
             state.drafts.eldercare.invasiveMedical = !state.drafts.eldercare.invasiveMedical;
