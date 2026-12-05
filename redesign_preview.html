@@ -121,12 +121,60 @@
     .sim-btn.active { background: #0F766E; border-color: #2DD4BF; color: #FFFFFF; }
     .sim-btn.active-child { background: #EA580C; border-color: #FDBA74; color: #FFFFFF; }
 
-    /* 手機展示舞台 */
+    /* 手機展示舞台（桌機雙機並排 / 手機切換） */
     .phone-stage {
       display: flex;
       justify-content: center;
       align-items: flex-start;
+      gap: 18px;
       padding: 6px 16px 28px;
+      flex-wrap: wrap;
+    }
+
+    .phone-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .phone-caption {
+      font-size: 12px;
+      font-weight: 800;
+      color: #E2E8F0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sync-bridge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      align-self: center;
+      gap: 8px;
+      color: #94A3B8;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      padding: 10px 4px;
+    }
+    .sync-dot-pulse {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.22);
+    }
+
+    .mobile-role-tabs {
+      display: none;
+      gap: 6px;
     }
 
     .iphone-shell {
@@ -876,11 +924,51 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-sub);
+      white-space: nowrap;
     }
+
+    /* 供給方切換膠囊 */
+    .sup-switcher {
+      display: flex;
+      gap: 6px;
+      padding: 8px 14px;
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--border-soft);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .sup-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sup-pill.active {
+      border-color: var(--primary);
+      background: var(--primary-tint);
+      color: var(--primary);
+    }
+    .sup-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10B981;
+    }
+    .sup-dot.pending { background: #F59E0B; }
+    .sup-dot.off { background: #94A3B8; }
 
     /* Bottom Sheet 彈窗（防誤觸安全閥 / 語音模擬 / LINE 實況卡） */
     .sheet-backdrop {
@@ -962,13 +1050,20 @@
       gap: 8px;
     }
 
-    /* 手機瀏覽時自動滿版，隱藏外框與電腦邊距 */
+    /* 窄螢幕自動切換單機顯示 */
+    @media (max-width: 899px) {
+      .sync-bridge { display: none; }
+      .mobile-role-tabs { display: flex; }
+      .phone-col.mobile-hidden { display: none; }
+    }
     @media (max-width: 520px) {
       .sim-bar { padding: 8px 12px; }
       .phone-stage { padding: 0; }
+      .phone-caption { display: none; }
+      .phone-col { width: 100%; }
       .iphone-shell {
         width: 100%;
-        height: calc(100dvh - 54px);
+        height: calc(100dvh - 86px);
         max-height: none;
         border-radius: 0;
         padding: 0;
@@ -983,9 +1078,13 @@
   <div class="sim-bar">
     <div class="sim-brand">
       <span class="sim-dot"></span>
-      <span>人生後援系統｜雙世界切分重設計範例（Miya × Ryan × Leo × Sophia）</span>
+      <span>人生後援系統｜雙世界切分重設計範例（家屬端 × 供給端即時連動）</span>
     </div>
     <div class="sim-controls">
+      <div class="mobile-role-tabs">
+        <button type="button" class="sim-btn active" id="tab-buyer" data-mobile-role="buyer">家屬端</button>
+        <button type="button" class="sim-btn" id="tab-supplier" data-mobile-role="supplier">供給端</button>
+      </div>
       <span class="sim-label">LINE Rich Menu 模擬入口：</span>
       <button type="button" class="sim-btn" id="sim-hub" data-sim="hub">門廳總覽 (?mode=hub)</button>
       <button type="button" class="sim-btn" id="sim-elder" data-sim="elder">直達銀髮 (?mode=elder)</button>
@@ -994,14 +1093,36 @@
   </div>
 
   <main class="phone-stage">
-    <div class="iphone-shell">
-      <div class="iphone-screen" id="screen-root" data-theme="eldercare">
-        <div class="status-bar">
-          <span>12:38</span>
-          <div class="dynamic-island"></div>
-          <span>5G 98%</span>
+    <div class="phone-col" id="col-buyer">
+      <div class="phone-caption">家屬端 iPhone（買家 LIFF）</div>
+      <div class="iphone-shell">
+        <div class="iphone-screen" id="screen-root" data-theme="eldercare">
+          <div class="status-bar">
+            <span>12:38</span>
+            <div class="dynamic-island"></div>
+            <span>5G 98%</span>
+          </div>
+          <div id="app-mount" style="flex:1;display:flex;flex-direction:column;min-height:0;position:relative;"></div>
         </div>
-        <div id="app-mount" style="flex:1;display:flex;flex-direction:column;min-height:0;position:relative;"></div>
+      </div>
+    </div>
+
+    <div class="sync-bridge" aria-hidden="true">
+      <div class="sync-dot-pulse"></div>
+      <div>雙機即時<br>狀態同步</div>
+    </div>
+
+    <div class="phone-col mobile-hidden" id="col-supplier">
+      <div class="phone-caption">供給方 iPhone（幫手 LINE Bot 接單通）</div>
+      <div class="iphone-shell">
+        <div class="iphone-screen" id="supplier-screen-root" data-theme="eldercare">
+          <div class="status-bar">
+            <span>12:38</span>
+            <div class="dynamic-island"></div>
+            <span>5G 98%</span>
+          </div>
+          <div id="supplier-mount" style="flex:1;display:flex;flex-direction:column;min-height:0;position:relative;"></div>
+        </div>
       </div>
     </div>
   </main>
@@ -1094,9 +1215,13 @@
         screen: 'HUB', // 'HUB' | 'WIZARD'
         mode: 'eldercare', // 'eldercare' | 'childcare'
         step: 1, // 1: 防災卡, 2: 挑選人員, 3: 即時時間軸 & 實況卡
+        mobileRole: 'buyer', // 'buyer' | 'supplier'
         lastUsedMode: 'eldercare',
+        orderStatus: 'NONE', // 'NONE' | 'WAIT_ACCEPT' | 'ACTIVE' | 'COMPLETED'
         timelineStage: 1, // 0..3
         selectedProviderId: { eldercare: 'e1', childcare: 'c1' },
+        supplierViewId: { eldercare: 'e1', childcare: 'c1' },
+        supplierOnline: { e1: true, e2: true, c1: true, c2: true },
         playingAudioId: null,
         modal: null, // null | 'SAFE_SWITCH' | 'VOICE_SOS' | 'FLEX_PREVIEW'
         toast: null,
@@ -1127,6 +1252,10 @@
 
       var appMount = document.getElementById('app-mount');
       var screenRoot = document.getElementById('screen-root');
+      var supplierMount = document.getElementById('supplier-mount');
+      var supplierScreenRoot = document.getElementById('supplier-screen-root');
+      var lastBuyerRouteKey = '';
+      var lastSupplierRouteKey = '';
       var toastTimer = null;
 
       function showToast(msg) {
@@ -1437,10 +1566,17 @@
             );
           }).join('');
 
+          var statusHeadTitle = state.orderStatus === 'WAIT_ACCEPT'
+            ? '已送出 5:00 鎖單・等待幫手應答'
+            : (state.orderStatus === 'COMPLETED' ? '服務已結案・尾款現場直付結清' : '鎖單成功 · 現場直付 0% 抽成');
+          var statusHeadSub = state.orderStatus === 'WAIT_ACCEPT'
+            ? '右側供給方手機已跳出急單通知！請在右側點「立即接單」即可解鎖時間軸。'
+            : '開會或上班時不用反覆打電話，右側幫手打卡後下方時間軸會即時同步推進。';
+
           bodyContent =
-            '<div class="card tint">' +
-              '<div class="card-head"><div class="card-title">鎖單成功 · 現場直付 0% 抽成</div><span class="pill-badge">' + selProv3.name.split(' ')[0] + '</span></div>' +
-              '<div style="font-size:13px;color:var(--text-sub);line-height:1.5;">開會或上班時不用反覆打電話，透過下方即時時間軸與「家族群組實況卡」就能讓全家同步安心。</div>' +
+            '<div class="card ' + (state.orderStatus === 'WAIT_ACCEPT' ? '' : 'tint') + '" style="' + (state.orderStatus === 'WAIT_ACCEPT' ? 'background:#FFFBEB;border-color:#FCD34D;' : '') + '">' +
+              '<div class="card-head"><div class="card-title">' + statusHeadTitle + '</div><span class="pill-badge ' + (state.orderStatus === 'WAIT_ACCEPT' ? 'warn' : '') + '">' + selProv3.name.split(' ')[0] + '</span></div>' +
+              '<div style="font-size:13px;color:var(--text-sub);line-height:1.5;">' + statusHeadSub + '</div>' +
             '</div>' +
 
             '<div class="card">' +
@@ -1545,20 +1681,199 @@
         return '';
       }
 
+      function renderSupplierPhone() {
+        var isElder = state.mode === 'eldercare';
+        var list = PROVIDERS[state.mode];
+        var supId = state.supplierViewId[state.mode];
+        var activeSup = list.find(function (p) { return p.id === supId; }) || list[0];
+        var lockedId = state.selectedProviderId[state.mode];
+        var isTargetSup = activeSup.id === lockedId;
+        var draft = state.drafts[state.mode];
+
+        var pillsHtml = list.map(function (p) {
+          var isSel = p.id === activeSup.id;
+          var hasPending = state.orderStatus === 'WAIT_ACCEPT' && p.id === lockedId;
+          var isOnline = state.supplierOnline[p.id];
+          var dotCls = hasPending ? 'pending' : (isOnline ? '' : 'off');
+          return (
+            '<button type="button" class="sup-pill ' + (isSel ? 'active' : '') + '" data-action="switchSupProvider" data-id="' + p.id + '">' +
+              '<span class="sup-dot ' + dotCls + '"></span>' +
+              p.name.split(' ')[0] +
+            '</button>'
+          );
+        }).join('');
+
+        var headerHtml =
+          '<header class="app-header">' +
+            '<div class="hub-header-title">' +
+              '<strong>幫手接單通</strong>' +
+              '<span>' + (isElder ? '銀髮照服／陪診夥伴端' : '親子保母／陪玩夥伴端') + '</span>' +
+            '</div>' +
+            '<span class="context-badge">' + ICONS.shield + ' 0% 抽成</span>' +
+          '</header>' +
+          '<div class="sup-switcher">' + pillsHtml + '</div>';
+
+        var bodyHtml = '';
+        var footerHtml = '';
+
+        // 提醒：有急單給同一世界的另一位幫手
+        var otherWaitBanner = (state.orderStatus === 'WAIT_ACCEPT' && !isTargetSup)
+          ? '<div class="card" style="background:#FFFBEB;border-color:#FCD34D;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+              '<div style="font-size:12px;font-weight:800;color:#92400E;">左側剛鎖定另一位夥伴的急單</div>' +
+              '<button type="button" class="pill-badge warn" style="border:none;cursor:pointer;" data-action="switchSupProvider" data-id="' + lockedId + '">切過去接單</button>' +
+            '</div>'
+          : '';
+
+        if (state.orderStatus === 'WAIT_ACCEPT' && isTargetSup) {
+          bodyHtml =
+            '<div class="card" style="background:#FFFBEB;border:2px solid #F59E0B;">' +
+              '<div class="card-head">' +
+                '<div class="card-title" style="color:#92400E;">新急單通知！等待您應答</div>' +
+                '<span class="pill-badge warn">5:00 倒數</span>' +
+              '</div>' +
+              '<div style="font-size:14px;line-height:1.6;color:#1E293B;">' +
+                '<div><b>照顧對象：</b>' + (isElder ? '銀髮長輩（需陪診／協助）' : (draft.ageGroup === 'UNDER2' ? '未滿 2 歲幼兒' : '2 歲以上幼童')) + '</div>' +
+                '<div><b>預估位置：</b>台中北屯區（距您 ' + activeSup.dist + '）</div>' +
+                '<div><b>敏感個資：</b><span style="color:#B45309;font-weight:700;">接單前依個資法隱藏，接單後解鎖</span></div>' +
+                '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #FCD34D;font-weight:900;color:var(--primary);">時薪 $' + activeSup.rate + '/hr（尾款現場直付・0% 抽成）</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card">' +
+              '<div style="font-size:13px;color:var(--text-sub);line-height:1.5;">真承攬保障：若目前不方便可隨時婉拒，系統自動轉推下一位且 <b>0 罰款、0 扣薪</b>。</div>' +
+            '</div>';
+
+          footerHtml =
+            '<div class="sticky-footer" style="display:flex;flex-direction:column;gap:8px;">' +
+              '<button type="button" class="btn-primary" data-action="supplierAccept">立即接單（解鎖地址與交接卡）</button>' +
+              '<button type="button" class="btn-secondary" data-action="supplierDecline">本次不方便・婉拒（0 罰款）</button>' +
+            '</div>';
+        } else if (state.orderStatus === 'ACTIVE' && isTargetSup) {
+          var nextBtnText = state.timelineStage < 2
+            ? '回報：已開始陪同／服務進行中'
+            : '完成服務・結案打卡（現場已收款）';
+
+          bodyHtml =
+            '<div class="card tint">' +
+              '<div class="card-head"><div class="card-title">已接單・安全履約中</div><span class="pill-badge">交接卡已解鎖</span></div>' +
+              '<div style="font-size:14px;line-height:1.65;color:var(--text-main);">' +
+                '<div><b>服務對象：</b>' + draft.nickname + '</div>' +
+                '<div><b>服務地點：</b>' + (isElder ? draft.hospital + ' / 住家會合' : draft.address) + '</div>' +
+                '<div><b>照護備註：</b>' + (isElder ? draft.notes : draft.allergies) + '</div>' +
+                (isElder ? '<div><b>C9 緊急聯絡：</b>' + draft.contact + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="card">' +
+              '<div class="card-head"><div class="card-title">同步更新家屬時間軸</div><span class="pill-badge">步驟 ' + (state.timelineStage + 1) + ' / 4</span></div>' +
+              '<div style="font-size:13px;color:var(--text-sub);line-height:1.5;">每次點擊下方打卡按鈕，左側家屬端的 Honor Care 時間軸與 LINE 安心實況卡都會即時同步！</div>' +
+            '</div>';
+
+          footerHtml =
+            '<div class="sticky-footer">' +
+              '<button type="button" class="btn-primary" data-action="supplierStepProgress">' + nextBtnText + '</button>' +
+            '</div>';
+        } else if (state.orderStatus === 'COMPLETED' && isTargetSup) {
+          bodyHtml =
+            '<div class="card tint">' +
+              '<div class="card-head"><div class="card-title">本單已安全結案</div><span class="pill-badge">24h 個資遮罩已啟動</span></div>' +
+              '<div style="font-size:14px;color:var(--text-sub);line-height:1.55;">已確認現場直付結清時薪 <b>$' + activeSup.rate + '/hr</b>（平台 0% 抽成）。滿 24 小時後系統將自動永久遮罩家屬地址與醫療紀錄。</div>' +
+            '</div>';
+
+          footerHtml =
+            '<div class="sticky-footer">' +
+              '<button type="button" class="btn-primary" data-action="supplierResetReady">重新亮燈，準備下一筆空檔</button>' +
+            '</div>';
+        } else {
+          var isOn = state.supplierOnline[activeSup.id];
+          bodyHtml =
+            otherWaitBanner +
+            '<div class="card ' + (isOn ? 'tint' : '') + '">' +
+              '<div class="card-head">' +
+                '<div class="card-title">' + activeSup.name + '</div>' +
+                '<span class="pill-badge ' + (isOn ? '' : 'warn') + '">' + (isOn ? '45:00 空檔亮燈中' : '已關燈休息') + '</span>' +
+              '</div>' +
+              '<div style="font-size:13px;color:var(--text-sub);line-height:1.5;margin-bottom:10px;">' +
+                activeSup.badge + ' · 時薪 <b>$' + activeSup.rate + '/hr</b>（現場直付 0% 抽成）' +
+              '</div>' +
+              '<div class="prov-tags" style="margin-bottom:0;">' +
+                activeSup.tags.map(function (t) { return '<span class="warm-tag">' + t + '</span>'; }).join('') +
+              '</div>' +
+            '</div>' +
+            '<div class="card">' +
+              '<div class="card-head"><div class="card-title">雙機連動說明</div><span class="pill-badge">即時同步</span></div>' +
+              '<div style="font-size:13px;color:var(--text-sub);line-height:1.55;">' +
+                '在左側家屬手機選好條件並按下<b>「立即鎖單」</b>後，這支供給方手機就會瞬間響起急單通知，您可以親自體驗「接單 ➡️ 解鎖交接卡 ➡️ 打卡結案」的完整流程。' +
+              '</div>' +
+            '</div>';
+
+          footerHtml =
+            '<div class="sticky-footer">' +
+              '<button type="button" class="' + (isOn ? 'btn-secondary' : 'btn-primary') + '" data-action="toggleSupOnline" data-id="' + activeSup.id + '">' +
+                (isOn ? '暫時關燈休息（0 罰款）' : '一鍵亮燈接單（開啟 45 分鐘空檔）') +
+              '</button>' +
+            '</div>';
+        }
+
+        return headerHtml + '<div class="scroll-body supplier-scroll-body">' + bodyHtml + '</div>' + footerHtml;
+      }
+
       function render() {
         screenRoot.setAttribute('data-theme', state.mode);
+        supplierScreenRoot.setAttribute('data-theme', state.mode);
         syncSimButtons();
+
+        var buyerRouteKey = state.screen + ':' + state.mode + ':' + state.step;
+        var supRouteKey = state.mode + ':' + state.orderStatus + ':' + state.supplierViewId[state.mode];
+
+        var prevBuyerScroll = appMount.querySelector('.scroll-body');
+        var savedBuyerScrollTop = (buyerRouteKey === lastBuyerRouteKey && prevBuyerScroll) ? prevBuyerScroll.scrollTop : 0;
+
+        var prevSupScroll = supplierMount.querySelector('.supplier-scroll-body');
+        var savedSupScrollTop = (supRouteKey === lastSupplierRouteKey && prevSupScroll) ? prevSupScroll.scrollTop : 0;
+
         var html = (state.screen === 'HUB' ? renderHub() : renderWizard()) + renderModal();
         if (state.toast) {
           html += '<div class="toast-pill"><span>' + state.toast + '</span><button type="button" style="border:none;background:none;color:#94A3B8;font-weight:900;cursor:pointer;" data-action="closeToast">✕</button></div>';
         }
         appMount.innerHTML = html;
+        supplierMount.innerHTML = renderSupplierPhone();
+
+        var newBuyerScroll = appMount.querySelector('.scroll-body');
+        if (newBuyerScroll) newBuyerScroll.scrollTop = savedBuyerScrollTop;
+        var newSupScroll = supplierMount.querySelector('.supplier-scroll-body');
+        if (newSupScroll) newSupScroll.scrollTop = savedSupScrollTop;
+
+        lastBuyerRouteKey = buyerRouteKey;
+        lastSupplierRouteKey = supRouteKey;
+
+        // 窄螢幕雙機切換顯示
+        var colBuyer = document.getElementById('col-buyer');
+        var colSupplier = document.getElementById('col-supplier');
+        var tabBuyer = document.getElementById('tab-buyer');
+        var tabSupplier = document.getElementById('tab-supplier');
+        if (state.mobileRole === 'buyer') {
+          colBuyer.classList.remove('mobile-hidden');
+          colSupplier.classList.add('mobile-hidden');
+          tabBuyer.className = 'sim-btn active';
+          tabSupplier.className = 'sim-btn';
+        } else {
+          colBuyer.classList.add('mobile-hidden');
+          colSupplier.classList.remove('mobile-hidden');
+          tabBuyer.className = 'sim-btn';
+          tabSupplier.className = 'sim-btn active';
+        }
       }
 
       // =====================================================================
       // 5. 事件委派與互動控制
       // =====================================================================
       document.addEventListener('click', function (e) {
+        var mobRole = e.target.closest('[data-mobile-role]');
+        if (mobRole) {
+          state.mobileRole = mobRole.getAttribute('data-mobile-role');
+          render();
+          return;
+        }
+
         var sim = e.target.closest('[data-sim]');
         if (sim) {
           var s = sim.getAttribute('data-sim');
@@ -1569,6 +1884,7 @@
             state.lastUsedMode = state.mode;
             state.screen = 'WIZARD';
             state.step = 1;
+            state.orderStatus = 'NONE';
           }
           state.modal = null;
           render();
@@ -1613,15 +1929,6 @@
               state.playingAudioId = null;
               render();
             }
-            break;
-
-          case 'forceBackHub':
-            state.modal = null;
-            state.screen = 'HUB';
-            state.step = 1;
-            state.timelineStage = 1;
-            state.playingAudioId = null;
-            render();
             break;
 
           case 'openVoiceSos':
@@ -1695,9 +2002,65 @@
 
           case 'confirmLock':
             state.step = 3;
+            state.orderStatus = 'WAIT_ACCEPT';
+            state.timelineStage = 0;
+            state.supplierViewId[state.mode] = state.selectedProviderId[state.mode];
+            state.playingAudioId = null;
+            showToast('已送出鎖單！右側供給方手機已收到急單通知');
+            break;
+
+          case 'switchSupProvider':
+            state.supplierViewId[state.mode] = actEl.getAttribute('data-id');
+            render();
+            break;
+
+          case 'toggleSupOnline': {
+            var sid = actEl.getAttribute('data-id');
+            state.supplierOnline[sid] = !state.supplierOnline[sid];
+            render();
+            break;
+          }
+
+          case 'supplierAccept':
+            state.orderStatus = 'ACTIVE';
+            state.timelineStage = 1;
+            showToast('供給方已接單！左側家屬端時間軸已同步解鎖');
+            break;
+
+          case 'supplierDecline':
+            state.orderStatus = 'NONE';
+            state.step = 2;
+            state.timelineStage = 0;
+            showToast('供給方已婉拒（0 罰款），家屬端已返回挑選其他幫手');
+            break;
+
+          case 'supplierStepProgress':
+            if (state.timelineStage < 2) {
+              state.timelineStage = 2;
+              showToast('已回報服務進行中，家屬端時間軸已更新');
+            } else {
+              state.timelineStage = 3;
+              state.orderStatus = 'COMPLETED';
+              showToast('結案打卡完成！已啟動 24h 個資遮罩倒數');
+            }
+            break;
+
+          case 'supplierResetReady':
+            state.orderStatus = 'NONE';
+            state.screen = 'HUB';
+            state.step = 1;
+            state.timelineStage = 1;
+            showToast('幫手已重新準備亮燈接單');
+            break;
+
+          case 'forceBackHub':
+            state.modal = null;
+            state.screen = 'HUB';
+            state.step = 1;
+            state.orderStatus = 'NONE';
             state.timelineStage = 1;
             state.playingAudioId = null;
-            showToast('鎖單成功！已開啟 Honor Care 即時照護時間軸');
+            render();
             break;
 
           case 'advanceTimeline':
